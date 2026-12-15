@@ -1,0 +1,241 @@
+{
+  "schema_version": "1.0",
+  "kit_name": "Antigravity-Engineering-Kit",
+  "kit_version": "1.0.0",
+  "bundles": {
+    "full-kit": [
+      "core",
+      "agents",
+      "memory",
+      "optimization",
+      "research",
+      "reuse",
+      "frontend",
+      "motion",
+      "backend",
+      "quality"
+    ]
+  },
+  "profiles": {
+    "core": {
+      "description": "Core Antigravity rules, Gravitas integration, approval gates, shared installer runtime, and offline installation validator.",
+      "depends_on": [],
+      "files": [
+        ".agents/rules/core-engineering.md",
+        ".agents/rules/approval-policy.md",
+        ".agents/rules/reuse-first.md",
+        ".agents/rules/token-efficiency.md",
+        ".agents/rules/security.md",
+        ".agents/skills/.gitkeep",
+        "core/gravitas-integration.md",
+        "core/approval-gates/README.md",
+        "core/installer/README.md",
+        "configs/mcp.example.json",
+        "configs/model-routing.md",
+        "scripts/installer/Kit-Common.ps1",
+        "scripts/installer/kit-profiles.json",
+        "scripts/Test-KitInstallation.ps1"
+      ]
+    },
+    "agents": {
+      "description": "Orchestration skills, task contracts, parallel execution, handoff schemas, and architect/implementer agent definitions.",
+      "depends_on": [
+        "core"
+      ],
+      "files": [
+        ".agents/agents/architect.md",
+        ".agents/agents/implementer.md",
+        ".agents/skills/orchestration/SKILL.md",
+        ".agents/skills/task-contracts/SKILL.md",
+        ".agents/skills/parallel-execution/SKILL.md",
+        ".agents/skills/agent-handoff/SKILL.md",
+        "core/orchestration/README.md",
+        "core/orchestration/task-contract-schema.md",
+        "core/orchestration/execution-lifecycle.md",
+        "core/orchestration/ownership-policy.md",
+        "core/orchestration/failure-recovery.md",
+        "core/orchestration/model-routing-policy.md"
+      ]
+    },
+    "memory": {
+      "description": "Persistent .engineering/ project memory, onboarding, incremental indexing, context retrieval, and maintenance.",
+      "depends_on": [
+        "core"
+      ],
+      "files": [
+        ".agents/skills/project-onboarding/SKILL.md",
+        ".agents/skills/project-memory/SKILL.md",
+        ".agents/skills/incremental-indexing/SKILL.md",
+        ".agents/skills/context-retrieval/SKILL.md",
+        ".agents/skills/memory-maintenance/SKILL.md",
+        "core/memory/README.md",
+        "core/memory/authority-and-boundaries.md",
+        "core/memory/engineering-layout.md",
+        "core/memory/incremental-indexing.md",
+        "core/memory/context-retrieval.md",
+        "core/memory/security-and-exclusions.md",
+        "core/memory/maintenance-policy.md",
+        "scripts/memory-tools/Update-EngineeringIndex.ps1"
+      ]
+    },
+    "optimization": {
+      "description": "Token budget management, context optimization, retrieval ranking, and context footprint measurement.",
+      "depends_on": [
+        "core",
+        "memory"
+      ],
+      "files": [
+        ".agents/skills/context-optimization/SKILL.md",
+        ".agents/skills/token-budget-management/SKILL.md",
+        "core/optimization/README.md",
+        "core/optimization/retrieval-ranking-policy.md",
+        "core/optimization/agent-efficiency-policy.md",
+        "core/optimization/tool-output-policy.md",
+        "core/optimization/measurement-framework.md",
+        "scripts/optimization/measure-context.ps1"
+      ]
+    },
+    "research": {
+      "description": "Disciplined 10-stage external research intelligence and MCP research routing with offline fallback.",
+      "depends_on": [
+        "core"
+      ],
+      "files": [
+        ".agents/skills/research-intelligence/SKILL.md",
+        ".agents/skills/mcp-research-routing/SKILL.md",
+        "core/research/README.md",
+        "core/research/mcp-compatibility-and-config.md",
+        "core/research/mcp-security-and-supply-chain.md",
+        "core/research/research-workflow-and-routing.md"
+      ]
+    },
+    "reuse": {
+      "description": "Reuse-first discovery, 0-100 evaluation scoring, and local/external reuse asset scanning.",
+      "depends_on": [
+        "core"
+      ],
+      "files": [
+        ".agents/skills/reuse-discovery/SKILL.md",
+        ".agents/skills/reuse-evaluation/SKILL.md",
+        "core/reuse/README.md",
+        "core/reuse/reuse-discovery-and-ecosystems.md",
+        "core/reuse/reuse-decision-engine.md",
+        "core/reuse/domain-and-dependency-reuse.md",
+        "core/reuse/validation-and-fixtures.md",
+        "scripts/reuse/Find-ReusableAssets.ps1"
+      ]
+    },
+    "frontend": {
+      "description": "Frontend engineering, design system intelligence, responsive/WCAG 2.2 accessibility, and visual QA.",
+      "depends_on": [
+        "core"
+      ],
+      "files": [
+        ".agents/skills/frontend-engineering/SKILL.md",
+        ".agents/skills/design-system-intelligence/SKILL.md",
+        ".agents/skills/responsive-and-a11y-engineering/SKILL.md",
+        ".agents/skills/visual-quality-assurance/SKILL.md",
+        "core/frontend/README.md",
+        "core/frontend/design-system-and-tokens.md",
+        "core/frontend/ui-ux-and-architecture.md",
+        "core/frontend/responsive-and-accessibility.md",
+        "core/frontend/motion-performance-and-design-to-code.md",
+        "core/frontend/visual-qa-and-fixtures.md",
+        "scripts/frontend/Get-DesignSystemProfile.ps1"
+      ]
+    },
+    "motion": {
+      "description": "Motion choreography, scroll experiences, Three.js/WebGL 3D, GLSL/TSL shaders, and immersive performance QA.",
+      "depends_on": [
+        "core",
+        "frontend"
+      ],
+      "files": [
+        ".agents/skills/motion-engineering/SKILL.md",
+        ".agents/skills/scroll-experience-engineering/SKILL.md",
+        ".agents/skills/creative-3d-engineering/SKILL.md",
+        ".agents/skills/shader-engineering/SKILL.md",
+        ".agents/skills/immersive-performance-qa/SKILL.md",
+        "core/motion/README.md",
+        "core/motion/choreography-and-timelines.md",
+        "core/motion/scroll-and-lenis.md",
+        "core/motion/3d-webgl-and-shaders.md",
+        "core/motion/performance-a11y-and-adaptation.md",
+        "core/motion/motion-qa-and-fixtures.md",
+        "scripts/motion/Get-MotionProfile.ps1"
+      ]
+    },
+    "backend": {
+      "description": "Backend architecture, API contracts, database engineering, distributed systems, cloud/containers, and observability/security.",
+      "depends_on": [
+        "core"
+      ],
+      "files": [
+        ".agents/skills/backend-architecture/SKILL.md",
+        ".agents/skills/api-contract-engineering/SKILL.md",
+        ".agents/skills/database-engineering/SKILL.md",
+        ".agents/skills/distributed-systems-and-messaging/SKILL.md",
+        ".agents/skills/cloud-and-containers/SKILL.md",
+        ".agents/skills/observability-and-backend-security/SKILL.md",
+        "core/backend/README.md",
+        "core/backend/api-contracts-and-validation.md",
+        "core/backend/databases-and-migrations.md",
+        "core/backend/distributed-systems-and-messaging.md",
+        "core/backend/cloud-containers-observability-and-security.md",
+        "core/backend/backend-qa-and-fixtures.md",
+        "scripts/backend/Get-BackendProfile.ps1"
+      ]
+    },
+    "quality": {
+      "description": "Test engineering, security engineering (STRIDE/SAST/DAST), supply-chain security, and release quality gates.",
+      "depends_on": [
+        "core"
+      ],
+      "files": [
+        ".agents/skills/test-engineering/SKILL.md",
+        ".agents/skills/security-engineering/SKILL.md",
+        ".agents/skills/supply-chain-security/SKILL.md",
+        ".agents/skills/release-quality-gates/SKILL.md",
+        "core/quality/README.md",
+        "core/quality/test-strategy-and-execution.md",
+        "core/quality/security-and-sast-dast.md",
+        "core/quality/supply-chain-and-compliance.md",
+        "core/quality/ci-gates-and-release-readiness.md",
+        "scripts/quality/Get-QualityProfile.ps1"
+      ]
+    }
+  },
+  "kit_only_files": [
+    ".gitignore",
+    "README.md",
+    "VERSION",
+    "MANIFEST.yaml",
+    "LICENSES.md",
+    "references/upstream-sources.yaml",
+    "scripts/validate.ps1",
+    "scripts/validate-agents.ps1",
+    "scripts/validate-memory.ps1",
+    "scripts/validate-optimization.ps1",
+    "scripts/validate-research.ps1",
+    "scripts/validate-reuse.ps1",
+    "scripts/validate-frontend.ps1",
+    "scripts/validate-motion.ps1",
+    "scripts/validate-backend.ps1",
+    "scripts/validate-quality.ps1",
+    "scripts/validate-installer.ps1",
+    "scripts/Install-Kit.ps1",
+    "scripts/Uninstall-Kit.ps1",
+    "docs/PHASE-2-STATUS.md",
+    "docs/PHASE-3-STATUS.md",
+    "docs/PHASE-4-STATUS.md",
+    "docs/PHASE-5-STATUS.md",
+    "docs/PHASE-6-STATUS.md",
+    "docs/PHASE-7-STATUS.md",
+    "docs/PHASE-8-STATUS.md",
+    "docs/PHASE-9-STATUS.md",
+    "docs/PHASE-10-STATUS.md",
+    "docs/PHASE-11-STATUS.md",
+    "docs/PHASE-12-STATUS.md",
+    "docs/FINAL-RELEASE-REPORT.md"
+  ]
+}

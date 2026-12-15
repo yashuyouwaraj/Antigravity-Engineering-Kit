@@ -24,11 +24,11 @@ sources:
     intended_phase: 6
     import_status: example-only
     verification_status: verified
-    notes: Streamable HTTP MCP; optional Bearer API key for higher rate limits.
+    notes: Streamable HTTP MCP (resolve-library-id, query-docs); supports OAuth (/mcp/oauth), anonymous free tier, or Bearer/x-api-key in ~/.gemini/config/mcp_config.json. Audited 2026-12-15.
 
   - name: exa-mcp-server
     url: https://github.com/exa-labs/exa-mcp-server
-    exact_path: https://mcp.exa.ai/mcp
+    exact_path: https://mcp.exa.ai/mcp?dynamicHighlights=true
     license: MIT
     windows_compatibility: verified
     antigravity_compatibility: verified
@@ -36,7 +36,7 @@ sources:
     intended_phase: 6
     import_status: example-only
     verification_status: verified
-    notes: Streamable HTTP MCP; supports OAuth or API key and ?dynamicHighlights=true.
+    notes: Streamable HTTP MCP (web_search_exa, web_fetch_exa); ?dynamicHighlights=true reduces token bloat; supports OAuth (/mcp/oauth), anonymous free tier, or x-api-key/Bearer. Audited 2026-12-15.
 
   - name: firecrawl
     url: https://github.com/firecrawl/firecrawl
@@ -70,9 +70,9 @@ sources:
     antigravity_compatibility: partial
     gemini_compatibility: partial
     intended_phase: 5
-    import_status: not-imported
+    import_status: declined-native-policy-adopted
     verification_status: verified
-    notes: Antigravity integration uses a rules file rather than a rewrite hook; benchmark before adopting.
+    notes: Evaluated in Phase 5; native PowerShell/output-bounding policies adopted instead of external binary dependency.
 
   - name: explore-index
     url: https://github.com/adityachauhan0/explore-index
@@ -82,9 +82,9 @@ sources:
     antigravity_compatibility: verified
     gemini_compatibility: verified
     intended_phase: 4
-    import_status: not-imported
+    import_status: adapted-in-phase-4
     verification_status: verified
-    notes: Zero-dependency SKILL.md; benchmark in Phase 4-5.
+    notes: Zero-dependency deterministic Tier 0-4 retrieval pattern adapted into context-retrieval and Update-EngineeringIndex.ps1.
 
   - name: context-engineering-skills
     url: https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering
@@ -94,9 +94,9 @@ sources:
     antigravity_compatibility: verified
     gemini_compatibility: verified
     intended_phase: 4
-    import_status: not-imported
+    import_status: adapted-in-phase-4
     verification_status: verified
-    notes: Selective import only.
+    notes: Progressive disclosure and filesystem-context patterns selectively adapted into core/memory/ and Phase 4 skills without vector DBs.
 
   - name: lean-agent-skills
     url: https://github.com/tmolavi/lean-agent-skills
@@ -142,9 +142,33 @@ sources:
     antigravity_compatibility: verified
     gemini_compatibility: verified
     intended_phase: 7
-    import_status: not-imported
+    import_status: adapted-in-phase-7
     verification_status: verified
-    notes: Take/Borrow/Build workflow.
+    notes: Take/Borrow/Build workflow adapted into Phase 7 deterministic REUSE/EXTEND/ADAPT/BUILD/REJECT decision engine, core/reuse/ docs, and reuse-discovery/reuse-evaluation skills. Audited 2026-12-15.
+
+  - name: jscpd
+    url: https://github.com/kucherenko/jscpd
+    exact_path: packages/jscpd
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: partial
+    gemini_compatibility: verified
+    intended_phase: 7
+    import_status: deferred-optional-external
+    verification_status: verified
+    notes: Heavyweight multi-language clone detector; not bundled in kit. Optional external CI tool; Phase 7 uses lightweight PS 5.1 duplicate symbol detection instead. Audited 2026-12-15.
+
+  - name: tree-sitter
+    url: https://github.com/tree-sitter/tree-sitter
+    exact_path: lib/
+    license: MIT
+    windows_compatibility: partial
+    antigravity_compatibility: partial
+    gemini_compatibility: verified
+    intended_phase: 7
+    import_status: declined-heavy-dependency
+    verification_status: verified
+    notes: Declined due to native C/WASM grammar build complexity on Windows 11; Phase 7 layers lightweight text/manifest discovery on top of .engineering/memory-index.json. Audited 2026-12-15.
 
   - name: dont-reinvent-the-wheel-skill
     url: https://github.com/ShanedevPro/dont-reinvent-the-wheel-skill
@@ -190,9 +214,9 @@ sources:
     antigravity_compatibility: verified
     gemini_compatibility: verified
     intended_phase: 8
-    import_status: not-imported
+    import_status: adapted-in-phase-8
     verification_status: verified
-    notes: Includes .gemini/skills/impeccable support.
+    notes: Includes .gemini/skills/impeccable support. Selectively adapted into Phase 8 frontend policies and skills.
 
   - name: stitch-skills
     url: https://github.com/google-labs-code/stitch-skills
@@ -202,9 +226,9 @@ sources:
     antigravity_compatibility: verified
     gemini_compatibility: verified
     intended_phase: 8
-    import_status: not-imported
+    import_status: optional-reference
     verification_status: verified
-    notes: Google-authored; some skills require Stitch MCP server.
+    notes: Google-authored; some skills require Stitch MCP server. Recorded as optional reference in Phase 8.
 
   - name: ibelick-skills
     url: https://github.com/ibelick/skills
@@ -214,9 +238,45 @@ sources:
     antigravity_compatibility: verified
     gemini_compatibility: verified
     intended_phase: 8
-    import_status: not-imported
+    import_status: selectively-adapted-in-phase-8
     verification_status: verified
-    notes: 15 UI/motion/accessibility skills.
+    notes: 15 UI/motion/accessibility skills; selectively adapted into Phase 8 frontend policies and skills.
+
+  - name: playwright
+    url: https://github.com/microsoft/playwright
+    exact_path: optional-reference
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: partial
+    gemini_compatibility: verified
+    intended_phase: 8
+    import_status: optional-reference
+    verification_status: verified
+    notes: Optional browser automation reference; not installed or bundled in Phase 8 (uses Antigravity browser subagent).
+
+  - name: lighthouse
+    url: https://github.com/GoogleChrome/lighthouse
+    exact_path: optional-reference
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: partial
+    gemini_compatibility: verified
+    intended_phase: 8
+    import_status: optional-reference
+    verification_status: verified
+    notes: Optional Core Web Vitals and accessibility audit reference; not bundled in Phase 8.
+
+  - name: axe-core
+    url: https://github.com/dequelabs/axe-core
+    exact_path: optional-unbundled-reference
+    license: MPL-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: partial
+    gemini_compatibility: verified
+    intended_phase: 8
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Optional unbundled accessibility engine reference only (MPL-2.0); not bundled in kit.
 
   - name: open-agents-web-animation
     url: https://github.com/vercel-labs/open-agents
@@ -253,3 +313,828 @@ sources:
     import_status: rejected
     verification_status: verified-404
     notes: Repository returned HTTP 404 on 2026-12-15.
+
+  - name: gsap
+    url: https://github.com/greensock/GSAP
+    exact_path: optional-unbundled-reference
+    license: Standard "No Charge" License (Webflow/GSAP; non-MIT, no-compete restriction for visual/no-code animation builders)
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Not bundled in kit. Commercial use permitted under Standard No Charge License except competing visual/no-code animation builders.
+
+  - name: motion
+    url: https://github.com/motiondivision/motion
+    exact_path: optional-unbundled-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Declarative React/JS motion runtime (formerly framer-motion). Not bundled in kit.
+
+  - name: lenis
+    url: https://github.com/darkroomengineering/lenis
+    exact_path: optional-unbundled-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Optional smooth-scroll library. Deprecated @studio-freight/lenis and @studio-freight/react-lenis must be flagged.
+
+  - name: three-js
+    url: https://github.com/mrdoob/three.js
+    exact_path: optional-unbundled-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: WebGL2 baseline and WebGPU progressive enhancement 3D engine. Not bundled in kit.
+
+  - name: react-three-fiber
+    url: https://github.com/pmndrs/react-three-fiber
+    exact_path: optional-unbundled-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: React reconciler for Three.js. Not bundled in kit.
+
+  - name: drei
+    url: https://github.com/pmndrs/drei
+    exact_path: optional-unbundled-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Helper components for React Three Fiber. Not bundled in kit.
+
+  - name: postprocessing
+    url: https://github.com/pmndrs/postprocessing
+    exact_path: optional-unbundled-reference
+    license: Zlib (postprocessing) / MIT (@react-three/postprocessing)
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Postprocessing effect composer and R3F wrapper. Not bundled in kit.
+
+  - name: theatre-js
+    url: https://github.com/theatre-js/theatre
+    exact_path: optional-unbundled-reference
+    license: Apache-2.0 (@theatre/core) / AGPL-3.0 (@theatre/studio)
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: "@theatre/studio (AGPL-3.0) must never be bundled in kit or production builds; isolate to explicitly approved dev-only workflows."
+
+  - name: rive-runtime
+    url: https://github.com/rive-app/rive-wasm
+    exact_path: optional-unbundled-reference
+    license: MIT (runtime packages; hosted Rive editor/assets governed by separate terms)
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Interactive state-machine vector runtime. Runtime license does not extend to hosted editor or third-party assets.
+
+  - name: lottie-web
+    url: https://github.com/airbnb/lottie-web
+    exact_path: optional-unbundled-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Linear vector animation runtime (with lottie-react / dotLottie options). Not bundled in kit.
+
+  - name: animejs
+    url: https://github.com/juliangarnier/anime
+    exact_path: optional-unbundled-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Lightweight MIT animation engine reference. Not bundled in kit.
+
+  - name: auto-animate
+    url: https://github.com/formkit/auto-animate
+    exact_path: optional-unbundled-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Zero-config DOM reflow animation utility. Not bundled in kit.
+
+  - name: react-spring
+    url: https://github.com/pmndrs/react-spring
+    exact_path: optional-unbundled-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Spring-physics React animation library. Not bundled in kit.
+
+  - name: emilkowalski-skills
+    url: https://github.com/emilkowalski/skills
+    exact_path: optional-unbundled-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Animation/UI engineering skill patterns referenced for Phase 9. Not bundled verbatim.
+
+  - name: spector-js
+    url: https://github.com/BabylonJS/Spector.js
+    exact_path: optional-unbundled-reference
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Optional WebGL draw-call and frame-capture inspection tool. Not installed or bundled in kit.
+
+  - name: optional-shader-tools
+    url: https://github.com/glslify/glslify
+    exact_path: optional-unbundled-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Optional shader module/lint tooling reference (GLSL/WGSL/TSL). Not installed or bundled in kit.
+
+  # Phase 10: Backend & Infrastructure Intelligence (all unbundled references)
+  - name: spring-boot
+    url: https://github.com/spring-projects/spring-boot
+    exact_path: adopt-as-reference
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Core Java backend framework reference. Not bundled in kit.
+
+  - name: nodejs
+    url: https://github.com/nodejs/node
+    exact_path: adopt-as-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Core JavaScript/TypeScript runtime reference. Not bundled in kit.
+
+  - name: nestjs
+    url: https://github.com/nestjs/nest
+    exact_path: adopt-as-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Core Node.js/TypeScript modular backend framework reference. Not bundled in kit.
+
+  - name: fastapi
+    url: https://github.com/fastapi/fastapi
+    exact_path: adopt-as-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Core Python async API framework reference. Not bundled in kit.
+
+  - name: django
+    url: https://github.com/django/django
+    exact_path: adopt-as-reference
+    license: BSD-3-Clause
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Core Python batteries-included web framework reference. Not bundled in kit.
+
+  - name: go
+    url: https://github.com/golang/go
+    exact_path: adopt-as-reference
+    license: BSD-3-Clause
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Core Go runtime and standard library reference. Not bundled in kit.
+
+  - name: postgresql
+    url: https://www.postgresql.org/about/licence/
+    exact_path: adopt-as-reference
+    license: PostgreSQL
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Default relational database reference. Not bundled in kit.
+
+  - name: mysql
+    url: https://github.com/mysql/mysql-server
+    exact_path: adopt-as-reference
+    license: GPL-2.0-with-FOSS-exception
+    license_scope: server-and-libmysqlclient
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: MySQL Community Server (26.10.0 verified in mysql/mysql-server LICENSE) and libmysqlclient (Connector/C) under GPL-2.0 with FOSS linking exception; separate connectors/drivers carry their own terms. Not bundled in kit.
+
+  - name: mongodb
+    url: https://github.com/mongodb/mongo
+    exact_path: adapt-selectively
+    license: SSPL-1.0-server-Apache-2.0-verified-drivers
+    license_scope: component
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adapt-selectively
+    verification_status: verified
+    notes: Server (mongodb/mongo LICENSE-Community.txt) is SSPL-1.0; verified official drivers mongodb/mongo-python-driver and mongodb/node-mongodb-native are Apache-2.0 (other drivers not individually audited). Not bundled in kit.
+
+  - name: valkey
+    url: https://github.com/valkey-io/valkey
+    exact_path: adopt-as-reference
+    license: BSD-3-Clause
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Preferred BSD-3-Clause open-source in-memory cache/stream reference for new deployments. Not bundled in kit.
+
+  - name: redis
+    url: https://github.com/redis/redis
+    exact_path: adapt-selectively
+    license: RSALv2-or-SSPLv1-for-7.4-plus-and-AGPLv3-option-8.0-plus-historical-BSD-3-Clause-up-to-7.2
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adapt-selectively
+    verification_status: verified
+    notes: Historical <=7.2.x BSD-3-Clause; 7.4+ dual RSALv2/SSPLv1 (8.0+ adds AGPLv3). Do not label current Redis universally BSD-licensed. Not bundled in kit.
+
+  - name: apache-kafka
+    url: https://github.com/apache/kafka
+    exact_path: adopt-as-reference
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Distributed event streaming platform reference. Not bundled in kit.
+
+  - name: rabbitmq
+    url: https://github.com/rabbitmq/rabbitmq-server
+    exact_path: adopt-as-reference
+    license: MPL-2.0-core-and-Apache-2.0-OCF-files
+    license_scope: mixed-files
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Per rabbitmq/rabbitmq-server LICENSE, server and tier-1 core plugins are MPL-2.0 while OCF resource-agent files are Apache-2.0. Not bundled in kit.
+
+  - name: nats
+    url: https://github.com/nats-io/nats-server
+    exact_path: adopt-as-reference
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Lightweight pub/sub and JetStream broker reference. Not bundled in kit.
+
+  - name: opentelemetry
+    url: https://github.com/open-telemetry/opentelemetry-specification
+    exact_path: adopt-as-reference
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Vendor-neutral observability specification and SDK reference. Not bundled in kit.
+
+  - name: prometheus
+    url: https://github.com/prometheus/prometheus
+    exact_path: adopt-as-reference
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Metrics scraping and alerting reference. Not bundled in kit.
+
+  - name: grafana
+    url: https://github.com/grafana/grafana
+    exact_path: optional-unbundled-reference
+    license: AGPL-3.0
+    license_scope: repository-v8-plus
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Observability dashboards (AGPL-3.0 from v8+; earlier versions Apache-2.0). Keep unbundled.
+
+  - name: grafana-loki
+    url: https://github.com/grafana/loki
+    exact_path: optional-unbundled-reference
+    license: AGPL-3.0
+    license_scope: repository-v2.3-plus
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Log aggregation system (AGPL-3.0 from v2.3+; earlier versions Apache-2.0). Keep unbundled.
+
+  - name: grafana-tempo
+    url: https://github.com/grafana/tempo
+    exact_path: optional-unbundled-reference
+    license: AGPL-3.0
+    license_scope: repository-v1.0-plus
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Distributed tracing backend (AGPL-3.0 from v1.0+; earlier versions Apache-2.0). Keep unbundled.
+
+  - name: jaeger
+    url: https://github.com/jaegertracing/jaeger
+    exact_path: adopt-as-reference
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Distributed tracing backend reference. Not bundled in kit.
+
+  - name: docker
+    url: https://github.com/docker/cli
+    exact_path: adopt-as-reference
+    license: Apache-2.0-CLI-Moby-Compose-separate-Desktop-terms
+    license_scope: component
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Verified Apache-2.0 for docker/cli, moby/moby (Docker Engine), and docker/compose. Docker Desktop is governed by separate commercial Docker Subscription Service Agreement terms. Not bundled in kit.
+
+  - name: kubernetes
+    url: https://github.com/kubernetes/kubernetes
+    exact_path: optional-unbundled-reference
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Container orchestration reference (not recommended by default). Not bundled in kit.
+
+  - name: opentofu
+    url: https://github.com/opentofu/opentofu
+    exact_path: adopt-as-reference
+    license: MPL-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Open-source Terraform-compatible IaC tool (MPL-2.0). Not bundled in kit.
+
+  - name: terraform
+    url: https://github.com/hashicorp/terraform
+    exact_path: adapt-selectively
+    license: BSL-1.1-for-1.6-plus-historical-MPL-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adapt-selectively
+    verification_status: verified
+    notes: BSL 1.1 for v1.6+ (not OSI-approved open source or Apache-2.0). Prefer OpenTofu for OSS IaC. Not bundled in kit.
+
+  - name: pulumi
+    url: https://github.com/pulumi/pulumi
+    exact_path: optional-unbundled-reference
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: General-purpose language IaC reference. Not bundled in kit.
+
+  - name: ansible
+    url: https://github.com/ansible/ansible
+    exact_path: optional-unbundled-reference
+    license: GPL-3.0-or-later
+    license_scope: repository
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Configuration management reference (verified GPL-3.0-or-later in ansible/ansible pyproject.toml and GPLv3 COPYING; external CLI boundary only). Not bundled in kit.
+
+  - name: owasp-api-security
+    url: https://github.com/OWASP/API-Security
+    exact_path: adopt-as-reference
+    license: CC-BY-SA-4.0
+    license_scope: documentation
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: OWASP API Security Top 10 specification/documentation (verified CC-BY-SA-4.0 in OWASP/API-Security LICENSE; documentation license, not software tooling). Not bundled in kit.
+
+  - name: testcontainers
+    url: https://github.com/testcontainers/testcontainers-java
+    exact_path: adopt-as-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Ephemeral container integration testing reference. Not bundled in kit.
+
+  - name: pact
+    url: https://github.com/pact-foundation/pact-js
+    exact_path: optional-unbundled-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Consumer-driven contract testing reference. Not bundled in kit.
+
+  - name: k6
+    url: https://github.com/grafana/k6
+    exact_path: optional-unbundled-reference
+    license: AGPL-3.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Load-testing tool reference (AGPL-3.0). Keep unbundled.
+
+  - name: locust
+    url: https://github.com/locustio/locust
+    exact_path: optional-unbundled-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Python-scripted load-testing reference. Not bundled in kit.
+
+  - name: semgrep
+    url: https://github.com/semgrep/semgrep
+    exact_path: optional-unbundled-reference
+    license: LGPL-2.1-engine-custom-Semgrep-Rules-License-v1.0-registry
+    license_scope: engine-and-separate-rules
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Engine (semgrep/semgrep) verified LGPL-2.1; registry rules (semgrep/semgrep-rules LICENSE) are custom Semgrep Rules License v1.0 (not covered by LGPL-2.1; third-party rule packs may carry separate terms). Never bundle registry rules.
+
+  - name: trivy
+    url: https://github.com/aquasecurity/trivy
+    exact_path: optional-unbundled-reference
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Container and dependency vulnerability scanner reference. Not bundled in kit.
+
+  - name: checkov
+    url: https://github.com/bridgecrewio/checkov
+    exact_path: optional-unbundled-reference
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: IaC static analysis reference. Not bundled in kit.
+
+  - name: gitleaks
+    url: https://github.com/gitleaks/gitleaks
+    exact_path: optional-unbundled-reference
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Secret scanning reference. Not bundled in kit.
+
+  - name: syft
+    url: https://github.com/anchore/syft
+    exact_path: optional-unbundled-reference
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: SBOM generator reference. Not bundled in kit.
+
+  - name: grype
+    url: https://github.com/anchore/grype
+    exact_path: optional-unbundled-reference
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 10
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: SBOM vulnerability scanner reference. Not bundled in kit.
+
+  - name: ruff
+    url: https://github.com/astral-sh/ruff
+    exact_path: optional-unbundled-reference
+    license: MIT
+    license_scope: repository
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 11
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Python linter/formatter with Bandit-compatible security rules (MIT). Not bundled in kit.
+
+  - name: bandit
+    url: https://github.com/PyCQA/bandit
+    exact_path: optional-unbundled-reference
+    license: Apache-2.0
+    license_scope: repository
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 11
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Python AST security linter / SAST reference (Apache-2.0). Not bundled in kit.
+
+  - name: osv-scanner
+    url: https://github.com/google/osv-scanner
+    exact_path: optional-unbundled-reference
+    license: Apache-2.0
+    license_scope: repository
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 11
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: SCA vulnerability scanner backed by OSV database (Apache-2.0; OSV dataset CC-BY-4.0). Not bundled in kit.
+
+  - name: cosign
+    url: https://github.com/sigstore/cosign
+    exact_path: optional-unbundled-reference
+    license: Apache-2.0
+    license_scope: repository
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 11
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Sigstore container/artifact signing and attestation verification (Apache-2.0). Not bundled in kit.
+
+  - name: cyclonedx
+    url: https://github.com/CycloneDX/specification
+    exact_path: adopt-as-reference
+    license: Apache-2.0
+    license_scope: specification-and-schemas
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 11
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: OWASP CycloneDX SBOM standard / ECMA-424 (Apache-2.0 schemas). Not bundled in kit.
+
+  - name: spdx
+    url: https://github.com/spdx/spdx-spec
+    exact_path: adopt-as-reference
+    license: CC-BY-3.0
+    license_scope: specification-documentation
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 11
+    import_status: adopt-as-reference
+    verification_status: verified
+    notes: Linux Foundation SPDX SBOM specification (CC-BY-3.0 documentation; SPDX License List data governed separately). Not bundled in kit.
+
+  - name: owasp-zap
+    url: https://github.com/zaproxy/zaproxy
+    exact_path: optional-unbundled-reference
+    license: Apache-2.0
+    license_scope: repository
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 11
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: DAST web/API scanner (Apache-2.0). Active scanning requires explicit user authorization and non-production target confirmation. Not bundled in kit.
+
+  - name: nuclei
+    url: https://github.com/projectdiscovery/nuclei
+    exact_path: optional-unbundled-reference
+    license: MIT
+    license_scope: engine-repository
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 11
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Template-based DAST engine (MIT; community templates may carry separate terms). Active scanning requires explicit user authorization and non-production target confirmation. Not bundled in kit.
+
+  - name: vitest
+    url: https://github.com/vitest-dev/vitest
+    exact_path: optional-unbundled-reference
+    license: MIT
+    license_scope: repository
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 11
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Vite-native JavaScript/TypeScript unit and integration test framework (MIT). Not bundled in kit.
+
+  - name: cypress
+    url: https://github.com/cypress-io/cypress
+    exact_path: optional-unbundled-reference
+    license: MIT
+    license_scope: repository
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 11
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: End-to-end and component browser testing framework (MIT). Not bundled in kit.
+
+  - name: schemathesis
+    url: https://github.com/schemathesis/schemathesis
+    exact_path: optional-unbundled-reference
+    license: MIT
+    license_scope: repository
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 11
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: Property-based OpenAPI/GraphQL API testing tool (MIT). Not bundled in kit.
+
+  - name: stryker
+    url: https://github.com/stryker-mutator/stryker-js
+    exact_path: optional-unbundled-reference
+    license: Apache-2.0
+    license_scope: repository
+    verification_date: 2026-12-15
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 11
+    import_status: optional-unbundled-reference
+    verification_status: verified
+    notes: JavaScript/TypeScript mutation testing framework (Apache-2.0). Not bundled in kit.

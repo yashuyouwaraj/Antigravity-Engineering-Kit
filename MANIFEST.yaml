@@ -1,7 +1,7 @@
 kit:
   name: Antigravity-Engineering-Kit
-  version: 0.2.0
-  phase: 2
+  version: 1.0.0
+  phase: 12
   target_platform: windows-11-antigravity-desktop
   shell: powershell-5.1
   model_constraint: gemini-only
@@ -83,3 +83,483 @@ owned_files:
     category: status-doc
     ownership: kit
     phase: 2
+  - path: .agents/agents/architect.md
+    category: native-agent
+    ownership: kit
+    phase: 3
+  - path: .agents/agents/implementer.md
+    category: native-agent
+    ownership: kit
+    phase: 3
+  - path: .agents/skills/orchestration/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 3
+  - path: .agents/skills/task-contracts/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 3
+  - path: .agents/skills/parallel-execution/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 3
+  - path: .agents/skills/agent-handoff/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 3
+  - path: core/orchestration/README.md
+    category: core-orchestration
+    ownership: kit
+    phase: 3
+  - path: core/orchestration/task-contract-schema.md
+    category: core-orchestration
+    ownership: kit
+    phase: 3
+  - path: core/orchestration/execution-lifecycle.md
+    category: core-orchestration
+    ownership: kit
+    phase: 3
+  - path: core/orchestration/ownership-policy.md
+    category: core-orchestration
+    ownership: kit
+    phase: 3
+  - path: core/orchestration/failure-recovery.md
+    category: core-orchestration
+    ownership: kit
+    phase: 3
+  - path: core/orchestration/model-routing-policy.md
+    category: core-orchestration
+    ownership: kit
+    phase: 3
+  - path: scripts/validate-agents.ps1
+    category: tooling
+    ownership: kit
+    phase: 3
+  - path: docs/PHASE-3-STATUS.md
+    category: status-doc
+    ownership: kit
+    phase: 3
+  - path: .agents/skills/project-onboarding/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 4
+  - path: .agents/skills/project-memory/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 4
+  - path: .agents/skills/incremental-indexing/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 4
+  - path: .agents/skills/context-retrieval/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 4
+  - path: .agents/skills/memory-maintenance/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 4
+  - path: core/memory/README.md
+    category: core-memory
+    ownership: kit
+    phase: 4
+  - path: core/memory/authority-and-boundaries.md
+    category: core-memory
+    ownership: kit
+    phase: 4
+  - path: core/memory/engineering-layout.md
+    category: core-memory
+    ownership: kit
+    phase: 4
+  - path: core/memory/incremental-indexing.md
+    category: core-memory
+    ownership: kit
+    phase: 4
+  - path: core/memory/context-retrieval.md
+    category: core-memory
+    ownership: kit
+    phase: 4
+  - path: core/memory/security-and-exclusions.md
+    category: core-memory
+    ownership: kit
+    phase: 4
+  - path: core/memory/maintenance-policy.md
+    category: core-memory
+    ownership: kit
+    phase: 4
+  - path: scripts/memory-tools/Update-EngineeringIndex.ps1
+    category: tooling
+    ownership: kit
+    phase: 4
+  - path: scripts/validate-memory.ps1
+    category: tooling
+    ownership: kit
+    phase: 4
+  - path: docs/PHASE-4-STATUS.md
+    category: status-doc
+    ownership: kit
+    phase: 4
+  - path: .agents/skills/context-optimization/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 5
+  - path: .agents/skills/token-budget-management/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 5
+  - path: core/optimization/README.md
+    category: core-optimization
+    ownership: kit
+    phase: 5
+  - path: core/optimization/retrieval-ranking-policy.md
+    category: core-optimization
+    ownership: kit
+    phase: 5
+  - path: core/optimization/agent-efficiency-policy.md
+    category: core-optimization
+    ownership: kit
+    phase: 5
+  - path: core/optimization/tool-output-policy.md
+    category: core-optimization
+    ownership: kit
+    phase: 5
+  - path: core/optimization/measurement-framework.md
+    category: core-optimization
+    ownership: kit
+    phase: 5
+  - path: scripts/optimization/measure-context.ps1
+    category: tooling
+    ownership: kit
+    phase: 5
+  - path: scripts/validate-optimization.ps1
+    category: tooling
+    ownership: kit
+    phase: 5
+  - path: docs/PHASE-5-STATUS.md
+    category: status-doc
+    ownership: kit
+    phase: 5
+  - path: .agents/skills/research-intelligence/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 6
+  - path: .agents/skills/mcp-research-routing/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 6
+  - path: core/research/README.md
+    category: core-research
+    ownership: kit
+    phase: 6
+  - path: core/research/mcp-compatibility-and-config.md
+    category: core-research
+    ownership: kit
+    phase: 6
+  - path: core/research/mcp-security-and-supply-chain.md
+    category: core-research
+    ownership: kit
+    phase: 6
+  - path: core/research/research-workflow-and-routing.md
+    category: core-research
+    ownership: kit
+    phase: 6
+  - path: scripts/validate-research.ps1
+    category: tooling
+    ownership: kit
+    phase: 6
+  - path: docs/PHASE-6-STATUS.md
+    category: status-doc
+    ownership: kit
+    phase: 6
+  - path: .agents/skills/reuse-discovery/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 7
+  - path: .agents/skills/reuse-evaluation/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 7
+  - path: core/reuse/README.md
+    category: core-reuse
+    ownership: kit
+    phase: 7
+  - path: core/reuse/reuse-discovery-and-ecosystems.md
+    category: core-reuse
+    ownership: kit
+    phase: 7
+  - path: core/reuse/reuse-decision-engine.md
+    category: core-reuse
+    ownership: kit
+    phase: 7
+  - path: core/reuse/domain-and-dependency-reuse.md
+    category: core-reuse
+    ownership: kit
+    phase: 7
+  - path: core/reuse/validation-and-fixtures.md
+    category: core-reuse
+    ownership: kit
+    phase: 7
+  - path: scripts/reuse/Find-ReusableAssets.ps1
+    category: tooling
+    ownership: kit
+    phase: 7
+  - path: scripts/validate-reuse.ps1
+    category: tooling
+    ownership: kit
+    phase: 7
+  - path: docs/PHASE-7-STATUS.md
+    category: status-doc
+    ownership: kit
+    phase: 7
+  - path: .agents/skills/frontend-engineering/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 8
+  - path: .agents/skills/design-system-intelligence/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 8
+  - path: .agents/skills/responsive-and-a11y-engineering/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 8
+  - path: .agents/skills/visual-quality-assurance/SKILL.md
+    category: native-skill
+    ownership: kit
+    phase: 8
+  - path: core/frontend/README.md
+    category: core-frontend
+    ownership: kit
+    phase: 8
+  - path: core/frontend/design-system-and-tokens.md
+    category: core-frontend
+    ownership: kit
+    phase: 8
+  - path: core/frontend/ui-ux-and-architecture.md
+    category: core-frontend
+    ownership: kit
+    phase: 8
+  - path: core/frontend/responsive-and-accessibility.md
+    category: core-frontend
+    ownership: kit
+    phase: 8
+  - path: core/frontend/motion-performance-and-design-to-code.md
+    category: core-frontend
+    ownership: kit
+    phase: 8
+  - path: core/frontend/visual-qa-and-fixtures.md
+    category: core-frontend
+    ownership: kit
+    phase: 8
+  - path: scripts/frontend/Get-DesignSystemProfile.ps1
+    category: tooling
+    ownership: kit
+    phase: 8
+  - path: scripts/validate-frontend.ps1
+    category: tooling
+    ownership: kit
+    phase: 8
+  - path: docs/PHASE-8-STATUS.md
+    category: status-doc
+    ownership: kit
+    phase: 8
+  - path: .agents/skills/motion-engineering/SKILL.md
+    category: skill
+    ownership: kit
+    phase: 9
+  - path: .agents/skills/scroll-experience-engineering/SKILL.md
+    category: skill
+    ownership: kit
+    phase: 9
+  - path: .agents/skills/creative-3d-engineering/SKILL.md
+    category: skill
+    ownership: kit
+    phase: 9
+  - path: .agents/skills/shader-engineering/SKILL.md
+    category: skill
+    ownership: kit
+    phase: 9
+  - path: .agents/skills/immersive-performance-qa/SKILL.md
+    category: skill
+    ownership: kit
+    phase: 9
+  - path: core/motion/README.md
+    category: core-motion
+    ownership: kit
+    phase: 9
+  - path: core/motion/choreography-and-timelines.md
+    category: core-motion
+    ownership: kit
+    phase: 9
+  - path: core/motion/scroll-and-lenis.md
+    category: core-motion
+    ownership: kit
+    phase: 9
+  - path: core/motion/3d-webgl-and-shaders.md
+    category: core-motion
+    ownership: kit
+    phase: 9
+  - path: core/motion/performance-a11y-and-adaptation.md
+    category: core-motion
+    ownership: kit
+    phase: 9
+  - path: core/motion/motion-qa-and-fixtures.md
+    category: core-motion
+    ownership: kit
+    phase: 9
+  - path: scripts/motion/Get-MotionProfile.ps1
+    category: tooling
+    ownership: kit
+    phase: 9
+  - path: scripts/validate-motion.ps1
+    category: tooling
+    ownership: kit
+    phase: 9
+  - path: docs/PHASE-9-STATUS.md
+    category: status-doc
+    ownership: kit
+    phase: 9
+  - path: .agents/skills/backend-architecture/SKILL.md
+    category: skill
+    ownership: kit
+    phase: 10
+  - path: .agents/skills/api-contract-engineering/SKILL.md
+    category: skill
+    ownership: kit
+    phase: 10
+  - path: .agents/skills/database-engineering/SKILL.md
+    category: skill
+    ownership: kit
+    phase: 10
+  - path: .agents/skills/distributed-systems-and-messaging/SKILL.md
+    category: skill
+    ownership: kit
+    phase: 10
+  - path: .agents/skills/cloud-and-containers/SKILL.md
+    category: skill
+    ownership: kit
+    phase: 10
+  - path: .agents/skills/observability-and-backend-security/SKILL.md
+    category: skill
+    ownership: kit
+    phase: 10
+  - path: core/backend/README.md
+    category: core-backend
+    ownership: kit
+    phase: 10
+  - path: core/backend/api-contracts-and-validation.md
+    category: core-backend
+    ownership: kit
+    phase: 10
+  - path: core/backend/databases-and-migrations.md
+    category: core-backend
+    ownership: kit
+    phase: 10
+  - path: core/backend/distributed-systems-and-messaging.md
+    category: core-backend
+    ownership: kit
+    phase: 10
+  - path: core/backend/cloud-containers-observability-and-security.md
+    category: core-backend
+    ownership: kit
+    phase: 10
+  - path: core/backend/backend-qa-and-fixtures.md
+    category: core-backend
+    ownership: kit
+    phase: 10
+  - path: scripts/backend/Get-BackendProfile.ps1
+    category: tooling
+    ownership: kit
+    phase: 10
+  - path: scripts/validate-backend.ps1
+    category: tooling
+    ownership: kit
+    phase: 10
+  - path: docs/PHASE-10-STATUS.md
+    category: status-doc
+    ownership: kit
+    phase: 10
+  - path: .agents/skills/test-engineering/SKILL.md
+    category: skill
+    ownership: kit
+    phase: 11
+  - path: .agents/skills/security-engineering/SKILL.md
+    category: skill
+    ownership: kit
+    phase: 11
+  - path: .agents/skills/supply-chain-security/SKILL.md
+    category: skill
+    ownership: kit
+    phase: 11
+  - path: .agents/skills/release-quality-gates/SKILL.md
+    category: skill
+    ownership: kit
+    phase: 11
+  - path: core/quality/README.md
+    category: core-quality
+    ownership: kit
+    phase: 11
+  - path: core/quality/test-strategy-and-execution.md
+    category: core-quality
+    ownership: kit
+    phase: 11
+  - path: core/quality/security-and-sast-dast.md
+    category: core-quality
+    ownership: kit
+    phase: 11
+  - path: core/quality/supply-chain-and-compliance.md
+    category: core-quality
+    ownership: kit
+    phase: 11
+  - path: core/quality/ci-gates-and-release-readiness.md
+    category: core-quality
+    ownership: kit
+    phase: 11
+  - path: scripts/quality/Get-QualityProfile.ps1
+    category: tooling
+    ownership: kit
+    phase: 11
+  - path: scripts/validate-quality.ps1
+    category: tooling
+    ownership: kit
+    phase: 11
+  - path: docs/PHASE-11-STATUS.md
+    category: status-doc
+    ownership: kit
+    phase: 11
+  - path: scripts/installer/Kit-Common.ps1
+    category: installer-runtime
+    ownership: kit
+    phase: 12
+  - path: scripts/installer/kit-profiles.json
+    category: installer-registry
+    ownership: kit
+    phase: 12
+  - path: scripts/Install-Kit.ps1
+    category: installer-cli
+    ownership: kit
+    phase: 12
+  - path: scripts/Uninstall-Kit.ps1
+    category: installer-cli
+    ownership: kit
+    phase: 12
+  - path: scripts/Test-KitInstallation.ps1
+    category: installer-validator
+    ownership: kit
+    phase: 12
+  - path: scripts/validate-installer.ps1
+    category: tooling
+    ownership: kit
+    phase: 12
+  - path: core/installer/README.md
+    category: core-installer
+    ownership: kit
+    phase: 12
+  - path: docs/PHASE-12-STATUS.md
+    category: status-doc
+    ownership: kit
+    phase: 12
+  - path: docs/FINAL-RELEASE-REPORT.md
+    category: release-doc
+    ownership: kit
+    phase: 12

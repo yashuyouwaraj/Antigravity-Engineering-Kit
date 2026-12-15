@@ -1,16 +1,16 @@
 {
-  "_comment": "EXAMPLE ONLY. Do not place real API keys here. Copy needed entries manually into ~/.gemini/config/mcp_config.json only when ready to enable.",
+  "_comment": "EXAMPLE ONLY. Do not place real API keys here. Antigravity does NOT expand ${VAR} in mcp_config.json; replace placeholders manually in ~/.gemini/config/mcp_config.json, use /mcp/oauth, or omit headers for anonymous free tier.",
   "mcpServers": {
     "context7": {
-      "_comment": "Optional: Up-to-date library docs via Streamable HTTP. Remove headers block if using unauthenticated free tier.",
-      "url": "https://mcp.context7.com/mcp",
+      "_comment": "Optional: Up-to-date library docs via Streamable HTTP (resolve-library-id, query-docs). Supports OAuth (https://mcp.context7.com/mcp/oauth) or remove headers for anonymous free tier.",
+      "serverUrl": "https://mcp.context7.com/mcp",
       "headers": {
         "Authorization": "Bearer ${YOUR_CONTEXT7_API_KEY}"
       }
     },
     "exa": {
-      "_comment": "Optional: Technical web search via Streamable HTTP. dynamicHighlights=true reduces token overhead. Supports OAuth or x-api-key header.",
-      "url": "https://mcp.exa.ai/mcp?dynamicHighlights=true",
+      "_comment": "Optional: Technical web search via Streamable HTTP (dynamicHighlights=true reduces token overhead). Supports OAuth (https://mcp.exa.ai/mcp/oauth) or remove headers for anonymous free tier.",
+      "serverUrl": "https://mcp.exa.ai/mcp?dynamicHighlights=true",
       "headers": {
         "x-api-key": "${YOUR_EXA_API_KEY}"
       }

@@ -219,9 +219,11 @@ if (Test-Path -Path $manifestPath -PathType Leaf) {
     }
 
     $seen = @{}
+    $manifestPathErrors = 0
     foreach ($relPath in $ownedPaths) {
         if ($seen.ContainsKey($relPath)) {
             Add-Fail "Duplicate path in MANIFEST.yaml: $relPath"
+            $manifestPathErrors++
         } else {
             $seen[$relPath] = $true
         }
@@ -229,9 +231,12 @@ if (Test-Path -Path $manifestPath -PathType Leaf) {
         $target = Join-Path $RootPath $winRel
         if (-not (Test-Path -Path $target -PathType Leaf)) {
             Add-Fail "MANIFEST.yaml references missing file: $relPath"
+            $manifestPathErrors++
         }
     }
-    Add-Pass "MANIFEST.yaml path existence and uniqueness verified"
+    if ($manifestPathErrors -eq 0) {
+        Add-Pass "MANIFEST.yaml path existence and uniqueness verified"
+    }
 }
 
 $sourcesPath = Join-Path $RootPath 'references\upstream-sources.yaml'
@@ -245,6 +250,107 @@ if (Test-Path -Path $sourcesPath -PathType Leaf) {
         Add-Fail "references/upstream-sources.yaml structural check found zero source entries"
     } else {
         Add-Pass "references/upstream-sources.yaml structural YAML check OK ($($sourceNames.Count) entries)"
+    }
+}
+
+Write-Host ""
+$agentValidator = Join-Path $PSScriptRoot 'validate-agents.ps1'
+if (Test-Path -Path $agentValidator -PathType Leaf) {
+    & $agentValidator -RootPath $RootPath
+    if ($LASTEXITCODE -ne 0) {
+        Add-Fail "Agent and orchestration validation failed (scripts/validate-agents.ps1)"
+    } else {
+        Add-Pass "Agent and orchestration validation passed (scripts/validate-agents.ps1)"
+    }
+}
+
+$memoryValidator = Join-Path $PSScriptRoot 'validate-memory.ps1'
+if (Test-Path -Path $memoryValidator -PathType Leaf) {
+    & $memoryValidator -RootPath $RootPath
+    if ($LASTEXITCODE -ne 0) {
+        Add-Fail "Memory validation failed (scripts/validate-memory.ps1)"
+    } else {
+        Add-Pass "Memory validation passed (scripts/validate-memory.ps1)"
+    }
+}
+
+$optValidator = Join-Path $PSScriptRoot 'validate-optimization.ps1'
+if (Test-Path -Path $optValidator -PathType Leaf) {
+    & $optValidator -RootPath $RootPath
+    if ($LASTEXITCODE -ne 0) {
+        Add-Fail "Optimization validation failed (scripts/validate-optimization.ps1)"
+    } else {
+        Add-Pass "Optimization validation passed (scripts/validate-optimization.ps1)"
+    }
+}
+
+$researchValidator = Join-Path $PSScriptRoot 'validate-research.ps1'
+if (Test-Path -Path $researchValidator -PathType Leaf) {
+    & $researchValidator -RootPath $RootPath
+    if ($LASTEXITCODE -ne 0) {
+        Add-Fail "Research and MCP validation failed (scripts/validate-research.ps1)"
+    } else {
+        Add-Pass "Research and MCP validation passed (scripts/validate-research.ps1)"
+    }
+}
+
+$reuseValidator = Join-Path $PSScriptRoot 'validate-reuse.ps1'
+if (Test-Path -Path $reuseValidator -PathType Leaf) {
+    & $reuseValidator -RootPath $RootPath
+    if ($LASTEXITCODE -ne 0) {
+        Add-Fail "Reuse-first validation failed (scripts/validate-reuse.ps1)"
+    } else {
+        Add-Pass "Reuse-first validation passed (scripts/validate-reuse.ps1)"
+    }
+}
+
+$frontendValidator = Join-Path $PSScriptRoot 'validate-frontend.ps1'
+if (Test-Path -Path $frontendValidator -PathType Leaf) {
+    & $frontendValidator -RootPath $RootPath
+    if ($LASTEXITCODE -ne 0) {
+        Add-Fail "Frontend and UI/UX validation failed (scripts/validate-frontend.ps1)"
+    } else {
+        Add-Pass "Frontend and UI/UX validation passed (scripts/validate-frontend.ps1)"
+    }
+}
+
+$motionValidator = Join-Path $PSScriptRoot 'validate-motion.ps1'
+if (Test-Path -Path $motionValidator -PathType Leaf) {
+    & $motionValidator -RootPath $RootPath
+    if ($LASTEXITCODE -ne 0) {
+        Add-Fail "Motion and immersive validation failed (scripts/validate-motion.ps1)"
+    } else {
+        Add-Pass "Motion and immersive validation passed (scripts/validate-motion.ps1)"
+    }
+}
+
+$backendValidator = Join-Path $PSScriptRoot 'validate-backend.ps1'
+if (Test-Path -Path $backendValidator -PathType Leaf) {
+    & $backendValidator -RootPath $RootPath
+    if ($LASTEXITCODE -ne 0) {
+        Add-Fail "Backend and infrastructure validation failed (scripts/validate-backend.ps1)"
+    } else {
+        Add-Pass "Backend and infrastructure validation passed (scripts/validate-backend.ps1)"
+    }
+}
+
+$qualityValidator = Join-Path $PSScriptRoot 'validate-quality.ps1'
+if (Test-Path -Path $qualityValidator -PathType Leaf) {
+    & $qualityValidator -RootPath $RootPath
+    if ($LASTEXITCODE -ne 0) {
+        Add-Fail "Testing, security, and quality validation failed (scripts/validate-quality.ps1)"
+    } else {
+        Add-Pass "Testing, security, and quality validation passed (scripts/validate-quality.ps1)"
+    }
+}
+
+$installerValidator = Join-Path $PSScriptRoot 'validate-installer.ps1'
+if (Test-Path -Path $installerValidator -PathType Leaf) {
+    & $installerValidator -RootPath $RootPath
+    if ($LASTEXITCODE -ne 0) {
+        Add-Fail "Portable installer validation failed (scripts/validate-installer.ps1)"
+    } else {
+        Add-Pass "Portable installer validation passed (scripts/validate-installer.ps1)"
     }
 }
 
