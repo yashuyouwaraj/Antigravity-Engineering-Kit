@@ -394,6 +394,16 @@ if (Test-Path -Path $v151Validator -PathType Leaf) {
     }
 }
 
+$v152Validator = Join-Path $PSScriptRoot 'validate-v152-gui.ps1'
+if (Test-Path -Path $v152Validator -PathType Leaf) {
+    & $v152Validator -RootPath $RootPath
+    if ($LASTEXITCODE -ne 0) {
+        Add-Fail "v1.5.2 visual installer & activation validation failed (scripts/validate-v152-gui.ps1)"
+    } else {
+        Add-Pass "v1.5.2 visual installer & activation validation passed (scripts/validate-v152-gui.ps1)"
+    }
+}
+
 Write-Host ""
 Write-Host "Summary: $($script:Failures.Count) failure(s), $($script:Warnings.Count) warning(s)." -ForegroundColor Cyan
 

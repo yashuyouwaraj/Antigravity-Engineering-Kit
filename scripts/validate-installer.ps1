@@ -409,11 +409,11 @@ Invoke-Fixture "Profile registry and manifest parity" {
     param($tmp)
     $reg = Get-KitProfileRegistry -SourceRoot $RootPath
     $manifest = Get-KitManifest -SourceRoot $RootPath
-    if ($manifest.OwnedPaths.Count -ne 1610) {
-        throw "Expected 1610 manifest paths, got $($manifest.OwnedPaths.Count)"
+    if ($manifest.OwnedPaths.Count -ne 1618) {
+        throw "Expected 1618 manifest paths, got $($manifest.OwnedPaths.Count)"
     }
-    if ($reg.Version -ne '1.5.1') {
-        throw "Expected registry version 1.5.1, got $($reg.Version)"
+    if ($reg.Version -ne '1.5.2') {
+        throw "Expected registry version 1.5.2, got $($reg.Version)"
     }
 }
 

@@ -1,7 +1,7 @@
 kit:
   name: Antigravity-Engineering-Kit
-  version: 1.5.1
-  phase: 19
+  version: 1.5.2
+  phase: 20
   target_platform: windows-11-antigravity-desktop
   shell: powershell-5.1
   model_constraint: gemini-only
@@ -6451,3 +6451,35 @@ owned_files:
     category: validator
     ownership: kit
     phase: 19
+  - path: docs/FINAL-RELEASE-REPORT-v1.5.2.md
+    category: documentation
+    ownership: kit
+    phase: 20
+  - path: scripts/Start-KitInstallerGui.ps1
+    category: gui-installer
+    ownership: kit
+    phase: 20
+  - path: scripts/gui/Kit-GuiState.ps1
+    category: gui-installer
+    ownership: kit
+    phase: 20
+  - path: scripts/activation/Resolve-KitSkillReuse.ps1
+    category: activation
+    ownership: kit
+    phase: 20
+  - path: scripts/activation/Enable-KitMultiAgent.ps1
+    category: activation
+    ownership: kit
+    phase: 20
+  - path: scripts/activation/Test-KitAiReadiness.ps1
+    category: activation
+    ownership: kit
+    phase: 20
+  - path: scripts/credentials/Set-KitCredentials.ps1
+    category: credentials
+    ownership: kit
+    phase: 20
+  - path: scripts/validate-v152-gui.ps1
+    category: validator
+    ownership: kit
+    phase: 20

@@ -1,9 +1,14 @@
-# Antigravity Engineering Kit — Setup & Onboarding Hub (`v1.5.1`)
+# Antigravity Engineering Kit — Setup & Onboarding Hub (`v1.5.2`)
 
-Welcome to **Antigravity Engineering Kit** (`v1.5.1`, Phase 19 — Final Release). This setup system guides you from a fresh repository to a verified, Gemini-only Antigravity Desktop engineering environment on Windows 11.
+Welcome to **Antigravity Engineering Kit** (`v1.5.2`, Phase 20 — Visual Installer & Guided Project Activation). This setup system guides you from a fresh repository to a verified, Gemini-only Antigravity Desktop engineering environment on Windows 11.
 
-## Guided & Manual Developer Onboarding Flow
+## Visual GUI & CLI Onboarding Flow
 
+0. **Native Windows 11 WPF Installer (Optional GUI):**
+   ```powershell
+   powershell -ExecutionPolicy Bypass -STA -File .\scripts\Start-KitInstallerGui.ps1
+   ```
+   Supports **Guided** and **Advanced** modes, Complete (`139` skills) vs Recommended vs Custom selection, Win32 Credential Manager + `.env`/`.env.local` setup, multi-agent activation, and Project AI Readiness verification.
 1. **Inspect & Scan Project (Read-Only):** Run `.\scripts\intelligence\Get-ProjectProfile.ps1 -TargetPath "<repo>"` and `.\scripts\setup\Show-KitSetup.ps1 -TargetPath "<repo>"` to detect languages, frameworks, databases, runtimes, global skills (`~/.agents/skills/`), and MCP config.
 2. **Adaptive Profile Recommendations:** Run `.\scripts\intelligence\Get-ProfileRecommendations.ps1 -TargetPath "<repo>"` (or pick manually from [PROFILES.md](PROFILES.md)).
 3. **One-Command Guided Onboarding (Recommended):**
