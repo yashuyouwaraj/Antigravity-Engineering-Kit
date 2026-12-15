@@ -1,0 +1,85 @@
+kit:
+  name: Antigravity-Engineering-Kit
+  version: 0.2.0
+  phase: 2
+  target_platform: windows-11-antigravity-desktop
+  shell: powershell-5.1
+  model_constraint: gemini-only
+
+protected_paths:
+  - project-context/
+  - .gravitas/
+
+owned_files:
+  - path: .gitignore
+    category: root-metadata
+    ownership: kit
+    phase: 2
+  - path: README.md
+    category: root-metadata
+    ownership: kit
+    phase: 2
+  - path: VERSION
+    category: root-metadata
+    ownership: kit
+    phase: 2
+  - path: MANIFEST.yaml
+    category: root-metadata
+    ownership: kit
+    phase: 2
+  - path: LICENSES.md
+    category: root-metadata
+    ownership: kit
+    phase: 2
+  - path: .agents/rules/core-engineering.md
+    category: native-rule
+    ownership: kit
+    phase: 2
+  - path: .agents/rules/approval-policy.md
+    category: native-rule
+    ownership: kit
+    phase: 2
+  - path: .agents/rules/reuse-first.md
+    category: native-rule
+    ownership: kit
+    phase: 2
+  - path: .agents/rules/token-efficiency.md
+    category: native-rule
+    ownership: kit
+    phase: 2
+  - path: .agents/rules/security.md
+    category: native-rule
+    ownership: kit
+    phase: 2
+  - path: .agents/skills/.gitkeep
+    category: native-skills-dir
+    ownership: kit
+    phase: 2
+  - path: core/gravitas-integration.md
+    category: core-architecture
+    ownership: kit
+    phase: 2
+  - path: core/approval-gates/README.md
+    category: core-architecture
+    ownership: kit
+    phase: 2
+  - path: references/upstream-sources.yaml
+    category: provenance
+    ownership: kit
+    phase: 2
+  - path: configs/mcp.example.json
+    category: config-example
+    ownership: kit
+    phase: 2
+  - path: configs/model-routing.md
+    category: config-guide
+    ownership: kit
+    phase: 2
+  - path: scripts/validate.ps1
+    category: tooling
+    ownership: kit
+    phase: 2
+  - path: docs/PHASE-2-STATUS.md
+    category: status-doc
+    ownership: kit
+    phase: 2

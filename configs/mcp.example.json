@@ -1,0 +1,19 @@
+{
+  "_comment": "EXAMPLE ONLY. Do not place real API keys here. Copy needed entries manually into ~/.gemini/config/mcp_config.json only when ready to enable.",
+  "mcpServers": {
+    "context7": {
+      "_comment": "Optional: Up-to-date library docs via Streamable HTTP. Remove headers block if using unauthenticated free tier.",
+      "url": "https://mcp.context7.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${YOUR_CONTEXT7_API_KEY}"
+      }
+    },
+    "exa": {
+      "_comment": "Optional: Technical web search via Streamable HTTP. dynamicHighlights=true reduces token overhead. Supports OAuth or x-api-key header.",
+      "url": "https://mcp.exa.ai/mcp?dynamicHighlights=true",
+      "headers": {
+        "x-api-key": "${YOUR_EXA_API_KEY}"
+      }
+    }
+  }
+}

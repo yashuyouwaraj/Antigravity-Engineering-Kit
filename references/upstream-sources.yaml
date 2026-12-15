@@ -1,0 +1,255 @@
+# Upstream Sources & Provenance Register
+# Last audited: 2026-12-15 (Phase 1)
+
+sources:
+  - name: gravitas
+    url: https://github.com/udaysharmadev/Gravitas
+    exact_path: plugins/gravitas-native
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 2
+    import_status: installed-globally-as-gravitas-native
+    verification_status: verified
+    notes: Already active globally; do not duplicate hooks or agents.
+
+  - name: context7
+    url: https://github.com/upstash/context7
+    exact_path: https://mcp.context7.com/mcp
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 6
+    import_status: example-only
+    verification_status: verified
+    notes: Streamable HTTP MCP; optional Bearer API key for higher rate limits.
+
+  - name: exa-mcp-server
+    url: https://github.com/exa-labs/exa-mcp-server
+    exact_path: https://mcp.exa.ai/mcp
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 6
+    import_status: example-only
+    verification_status: verified
+    notes: Streamable HTTP MCP; supports OAuth or API key and ?dynamicHighlights=true.
+
+  - name: firecrawl
+    url: https://github.com/firecrawl/firecrawl
+    exact_path: https://mcp.firecrawl.dev/v2/mcp-oauth
+    license: AGPL-3.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 6
+    import_status: deferred
+    verification_status: verified
+    notes: Optional; AGPL-3.0 if self-hosted; overlaps with Exa.
+
+  - name: github-mcp-server
+    url: https://github.com/github/github-mcp-server
+    exact_path: https://api.githubcopilot.com/mcp/
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 6
+    import_status: deferred
+    verification_status: verified
+    notes: Optional; high tool-schema token overhead.
+
+  - name: rtk
+    url: https://github.com/rtk-ai/rtk
+    exact_path: winget:rtk-ai.rtk
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: partial
+    gemini_compatibility: partial
+    intended_phase: 5
+    import_status: not-imported
+    verification_status: verified
+    notes: Antigravity integration uses a rules file rather than a rewrite hook; benchmark before adopting.
+
+  - name: explore-index
+    url: https://github.com/adityachauhan0/explore-index
+    exact_path: skills/explore-index/SKILL.md
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 4
+    import_status: not-imported
+    verification_status: verified
+    notes: Zero-dependency SKILL.md; benchmark in Phase 4-5.
+
+  - name: context-engineering-skills
+    url: https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering
+    exact_path: skills/{context-optimization,context-compression,filesystem-context,memory-systems}/SKILL.md
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 4
+    import_status: not-imported
+    verification_status: verified
+    notes: Selective import only.
+
+  - name: lean-agent-skills
+    url: https://github.com/tmolavi/lean-agent-skills
+    exact_path: none
+    license: MIT
+    windows_compatibility: unknown
+    antigravity_compatibility: unverified
+    gemini_compatibility: unknown
+    intended_phase: none
+    import_status: rejected
+    verification_status: verified-empty
+    notes: Repository contains only README.md and LICENSE; no SKILL.md files present.
+
+  - name: addyosmani-agent-skills
+    url: https://github.com/addyosmani/agent-skills
+    exact_path: skills/*/SKILL.md
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 3
+    import_status: not-imported
+    verification_status: verified
+    notes: 26 skills; high-priority candidate for selective import.
+
+  - name: superpowers
+    url: https://github.com/obra/superpowers
+    exact_path: skills/*/SKILL.md
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: partial
+    intended_phase: 3
+    import_status: not-imported
+    verification_status: verified
+    notes: 14 skills; adapt minor Claude-specific phrasing on import.
+
+  - name: reuse-before-build
+    url: https://github.com/Ai-Eastern/reuse-before-build
+    exact_path: skills/reuse-before-build/SKILL.md
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 7
+    import_status: not-imported
+    verification_status: verified
+    notes: Take/Borrow/Build workflow.
+
+  - name: dont-reinvent-the-wheel-skill
+    url: https://github.com/ShanedevPro/dont-reinvent-the-wheel-skill
+    exact_path: skills/reuse-before-build/SKILL.md
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: none
+    import_status: rejected
+    verification_status: verified
+    notes: Collides on skills/reuse-before-build/ name with Ai-Eastern/reuse-before-build.
+
+  - name: jaceyi-agent-skills
+    url: https://github.com/jaceyi/agent-skills
+    exact_path: skills/onboard-existing-project/SKILL.md
+    license: NONE
+    windows_compatibility: unknown
+    antigravity_compatibility: unverified
+    gemini_compatibility: unknown
+    intended_phase: none
+    import_status: rejected
+    verification_status: verified
+    notes: Rejected due to missing license.
+
+  - name: ui-ux-pro-max-skill
+    url: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+    exact_path: ~/.agents/skills/*
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 8
+    import_status: installed-globally
+    verification_status: verified
+    notes: 7 skills already installed globally; do not duplicate per project.
+
+  - name: impeccable
+    url: https://github.com/pbakaus/impeccable
+    exact_path: .agents/skills/impeccable/SKILL.md
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 8
+    import_status: not-imported
+    verification_status: verified
+    notes: Includes .gemini/skills/impeccable support.
+
+  - name: stitch-skills
+    url: https://github.com/google-labs-code/stitch-skills
+    exact_path: plugins/*/skills/*/SKILL.md
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 8
+    import_status: not-imported
+    verification_status: verified
+    notes: Google-authored; some skills require Stitch MCP server.
+
+  - name: ibelick-skills
+    url: https://github.com/ibelick/skills
+    exact_path: skills/*/SKILL.md
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 8
+    import_status: not-imported
+    verification_status: verified
+    notes: 15 UI/motion/accessibility skills.
+
+  - name: open-agents-web-animation
+    url: https://github.com/vercel-labs/open-agents
+    exact_path: .agents/skills/web-animation-design/SKILL.md
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 9
+    import_status: not-imported
+    verification_status: verified
+    notes: Also contains emil-design-eng and vercel-react-best-practices.
+
+  - name: awwwards-scroll-skills
+    url: https://github.com/menervatripolska/awwwards-scroll-skills
+    exact_path: content-factory/*/SKILL.md
+    license: NONE
+    windows_compatibility: unknown
+    antigravity_compatibility: unsupported
+    gemini_compatibility: incompatible
+    intended_phase: none
+    import_status: rejected
+    verification_status: verified
+    notes: Unlicensed, Codex-targeted, and contains social-media content-factory skills rather than scroll engineering.
+
+  - name: gsap-skills
+    url: https://github.com/gsap/gsap-skills
+    exact_path: none
+    license: UNKNOWN
+    windows_compatibility: unknown
+    antigravity_compatibility: unknown
+    gemini_compatibility: unknown
+    intended_phase: none
+    import_status: rejected
+    verification_status: verified-404
+    notes: Repository returned HTTP 404 on 2026-12-15.
