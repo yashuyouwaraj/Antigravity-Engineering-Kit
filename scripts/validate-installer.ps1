@@ -146,7 +146,7 @@ Invoke-Fixture "Full-kit installation" {
     $target = Join-Path $tmp 'full-repo'
     $out = & $installScript -TargetPath $target -Profiles @('full-kit') -Json
     $res = ($out -join "`n") | ConvertFrom-Json
-    if ($res.installed_profiles.Count -ne 10) { throw "Expected 10 installed profiles, got $($res.installed_profiles.Count)" }
+    if ($res.installed_profiles.Count -ne 15) { throw "Expected 15 installed profiles, got $($res.installed_profiles.Count)" }
     if (Test-Path (Join-Path $target 'project-context')) { throw "Protected project-context should not be copied" }
     if (Test-Path (Join-Path $target '.gravitas')) { throw "Protected .gravitas should not be copied" }
 }
@@ -409,11 +409,11 @@ Invoke-Fixture "Profile registry and manifest parity" {
     param($tmp)
     $reg = Get-KitProfileRegistry -SourceRoot $RootPath
     $manifest = Get-KitManifest -SourceRoot $RootPath
-    if ($manifest.OwnedPaths.Count -ne 138) {
-        throw "Expected 138 manifest paths, got $($manifest.OwnedPaths.Count)"
+    if ($manifest.OwnedPaths.Count -ne 1610) {
+        throw "Expected 1610 manifest paths, got $($manifest.OwnedPaths.Count)"
     }
-    if ($reg.Version -ne '1.0.0') {
-        throw "Expected registry version 1.0.0, got $($reg.Version)"
+    if ($reg.Version -ne '1.5.1') {
+        throw "Expected registry version 1.5.1, got $($reg.Version)"
     }
 }
 
@@ -572,6 +572,60 @@ Invoke-Fixture "Offline validator fallback mode security without Kit-Common.ps1"
     cmd /c mklink /J "$juncTarget" "$target" | Out-Null
     $null = & $standaloneScript -TargetPath $juncTarget -Json
     if ($LASTEXITCODE -eq 0) { throw "Fallback validator allowed junction TargetPath" }
+}
+
+# Fixture 34: AI profile installation with dependency resolution
+Invoke-Fixture "AI profile installation" {
+    param($tmp)
+    $target = Join-Path $tmp 'ai-repo'
+    $null = & $installScript -TargetPath $target -Profiles @('ai') -ResolveDependencies -Json
+    if (-not (Test-Path (Join-Path $target '.agents\skills\ai-rag-architecture\SKILL.md'))) { throw "Missing ai-rag-architecture skill" }
+    if (-not (Test-Path (Join-Path $target '.agents\skills\ai-security-and-guardrails\SKILL.md'))) { throw "Missing ai-security-and-guardrails skill" }
+    if (-not (Test-Path (Join-Path $target 'core\gravitas-integration.md'))) { throw "Missing resolved core dependency" }
+}
+
+# Fixture 35: Creative-web profile installation with upstream skills and libraries
+Invoke-Fixture "Creative-web profile installation" {
+    param($tmp)
+    $target = Join-Path $tmp 'creative-repo'
+    $null = & $installScript -TargetPath $target -Profiles @('creative-web') -ResolveDependencies -Json
+    if (-not (Test-Path (Join-Path $target '.agents\skills\impeccable\SKILL.md'))) { throw "Missing impeccable skill" }
+    if (-not (Test-Path (Join-Path $target 'upstream\libraries\magicui\registry\magicui\border-beam.tsx'))) { throw "Missing vendored Magic UI component" }
+    if (-not (Test-Path (Join-Path $target 'upstream\libraries\react-bits\LICENSE.md'))) { throw "Missing React Bits license" }
+}
+
+# Fixture 36: Upstream registry SHA256 integrity verification
+Invoke-Fixture "Upstream registry SHA256 integrity" {
+    param($tmp)
+    $upRegPath = Join-Path $RootPath 'upstream\manifests\upstream-registry.json'
+    if (-not (Test-Path $upRegPath)) { throw "Missing upstream-registry.json" }
+    $upReg = ConvertFrom-KitJson -Path $upRegPath
+    if ($upReg.packages.Count -lt 10) { throw "Expected at least 10 upstream packages" }
+    $checked = 0
+    foreach ($pkg in $upReg.packages) {
+        foreach ($prop in $pkg.file_sha256.PSObject.Properties) {
+            $full = Join-Path $RootPath ($prop.Name -replace '/', '\')
+            if (-not (Test-Path $full)) { throw "Missing upstream file: $($prop.Name)" }
+            $actual = Get-KitFileSha256 -Path $full
+            if ($actual -ne $prop.Value) { throw "SHA256 mismatch for $($prop.Name)" }
+            $checked++
+        }
+    }
+    if ($checked -lt 500) { throw "Expected at least 500 verified upstream files, got $checked" }
+}
+
+# Fixture 37: Core installation includes setup docs and read-only setup tools
+Invoke-Fixture "Core installation includes setup experience" {
+    param($tmp)
+    $target = Join-Path $tmp 'core-setup'
+    $null = & $installScript -TargetPath $target -Profiles @('core') -Json
+    if (-not (Test-Path (Join-Path $target 'setup\README.md'))) { throw "Missing setup/README.md in core install" }
+    if (-not (Test-Path (Join-Path $target 'setup\resource-registry.json'))) { throw "Missing setup/resource-registry.json in core install" }
+    if (-not (Test-Path (Join-Path $target 'scripts\setup\Show-KitSetup.ps1'))) { throw "Missing Show-KitSetup.ps1 in core install" }
+    if (-not (Test-Path (Join-Path $target 'scripts\setup\Test-KitResources.ps1'))) { throw "Missing Test-KitResources.ps1 in core install" }
+    $sOut = (& (Join-Path $target 'scripts\setup\Show-KitSetup.ps1') -TargetPath $target -Json) -join "`n"
+    $sObj = $sOut | ConvertFrom-Json
+    if (-not $sObj.kit_installed) { throw "Show-KitSetup.ps1 did not detect kit_installed inside target repo" }
 }
 
 Write-Host ""

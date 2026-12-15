@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Antigravity Project Profile",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "kit_version",
+    "target_path",
+    "scan_stats",
+    "languages",
+    "frameworks",
+    "runtimes",
+    "package_managers",
+    "build_systems",
+    "databases",
+    "apis",
+    "auth",
+    "testing",
+    "cicd",
+    "infrastructure",
+    "observability",
+    "ai_rag",
+    "antigravity_state"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "kit_version": { "type": "string" },
+    "target_path": { "type": "string" },
+    "scan_stats": {
+      "type": "object",
+      "required": ["files_scanned", "duration_ms", "used_memory_index"]
+    },
+    "antigravity_state": {
+      "type": "object",
+      "required": ["kit_installed", "installed_profiles", "local_skills", "global_skills", "configured_mcp_servers"]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Antigravity Profile Recommendations",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "kit_version",
+    "target_path",
+    "recommended_profiles",
+    "optional_profiles",
+    "already_installed",
+    "global_reused",
+    "duplicate_warnings",
+    "missing_prerequisites",
+    "estimated_files",
+    "estimated_bytes",
+    "reasons"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "kit_version": { "type": "string" },
+    "recommended_profiles": { "type": "array", "items": { "type": "string" } },
+    "optional_profiles": { "type": "array", "items": { "type": "string" } },
+    "estimated_files": { "type": "integer", "minimum": 0 },
+    "estimated_bytes": { "type": "integer", "minimum": 0 }
+  }
+}

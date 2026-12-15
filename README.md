@@ -34,7 +34,7 @@ A portable, Gemini-only engineering intelligence kit for **Google Antigravity De
 ## Portable Installer Usage (Phase 12)
 
 - **Supported Environment:** Windows 11, Windows PowerShell 5.1 (`5.1+`), zero external package dependencies, no automatic network access.
-- **Selective Profiles:** `core`, `agents`, `memory`, `optimization`, `research`, `reuse`, `frontend`, `motion`, `backend`, `quality`, and the `full-kit` bundle (`scripts/installer/kit-profiles.json`).
+- **Selective Profiles:** `core`, `agents`, `memory`, `optimization`, `research`, `reuse`, `frontend`, `motion`, `backend`, `quality`, `ai`, `creative-web`, `engineering`, `infrastructure`, `integrations`, and the `full-kit` bundle (`scripts/installer/kit-profiles.json`).
 - **Dry-Run Preflight:**
   ```powershell
   powershell -ExecutionPolicy Bypass -File scripts/Install-Kit.ps1 -TargetPath "C:\path\to\repo" -Profiles frontend -ResolveDependencies -DryRun
@@ -81,10 +81,16 @@ A portable, Gemini-only engineering intelligence kit for **Google Antigravity De
 | 10 | Backend & Infrastructure Intelligence | Completed |
 | 11 | Testing, Security & Quality Assurance | Completed |
 | 12 | Portable PowerShell Installer & Release | Completed |
+| 13–17 | Upstream Ecosystem, Setup Hub & Acceptance | Completed |
+| 18 | Intelligent Onboarding, Lifecycle & Dashboard (`v1.5.0`) | Completed |
+| 19 | Final Integration, E2E Acceptance & Project Freeze (`v1.5.1`) | Completed (Frozen) |
 
-## Release v1.0.0 & Maintenance Policy
+## Release v1.5.1 (Final Feature Freeze) & Maintenance Policy
 
-- **Release Version:** `1.0.0` (138 manifest-owned paths across Phases 1–12; see [docs/FINAL-RELEASE-REPORT.md](docs/FINAL-RELEASE-REPORT.md))
-- **External Adoption Verification:** Verified end-to-end in an isolated disposable Git repository under `$env:TEMP` across core install, selective profile install (`agents`, `research`), offline validation (including standalone fallback without `Kit-Common.ps1`), transactional update with user-edit preservation, safe uninstall, and failure-safety checks. Scope of adoption testing is a single disposable Windows 11 / PowerShell 5.1 repository fixture rather than broad multi-environment production telemetry.
-- **Known Limitations:** `Test-KitInstallation.ps1` validates against local `.engineering/kit-installation.json` and `scripts/installer/kit-profiles.json` rather than an external signed catalog; `Uninstall-Kit.ps1 -Force` requires preview/backup and preserves `.gitignore`, `.gravitas/`, and `.engineering/` user memory.
-- **Maintenance & Compatibility Policy:** Semantic versioning (`MAJOR.MINOR.PATCH`); `1.0.x` preserves `.engineering/kit-installation.json` schema `1.0`, Windows PowerShell 5.1 compatibility, Gemini-only model constraints, and non-destructive `Preserve` collision defaults.
+- **Release Version:** `1.5.1` (Phase 19: `1,610` manifest-owned paths — Final Integration, Five-Project End-to-End Acceptance, Adversarial Safety Verification, and Project Freeze; see [docs/FINAL-RELEASE-REPORT-v1.5.1.md](docs/FINAL-RELEASE-REPORT-v1.5.1.md) and [setup/README.md](setup/README.md))
+- **Feature Freeze:** `v1.5.1` is the final planned feature-development milestone. No `v1.6.0` feature roadmap or new architectural subsystems are planned; future releases are restricted to bug fixes, security fixes, upstream skill maintenance, compatibility updates, regression fixes, and documentation corrections.
+- **Setup & Onboarding (`setup/` & `scripts/setup/`):** Every fresh repository installing `core` receives `setup/resource-registry.json`, onboarding guides, 6 real-world stack walkthroughs, and read-only PowerShell 5.1 tools (`Show-KitSetup.ps1`, `Test-KitResources.ps1`, `Get-KitSetupGuide.ps1`).
+- **Upstream Management:** Pinned upstream skill trees, component libraries, opt-in MCP integrations, compatibility patches, and SHA256 integrity manifests live under `upstream/` (`upstream/manifests/upstream-registry.json`) with synced Antigravity skills under `.agents/skills/`.
+- **External Adoption Verification:** Verified end-to-end in isolated disposable repositories under `$env:TEMP` (`scripts/validate-acceptance.ps1`, `scripts/validate-installer.ps1`, `scripts/validate-setup.ps1`), plus live React/Vite+TS component compilation and Playwright Chromium rendering (`1280x800` & `390x844`, `0` console/page errors, `0` overflow).
+- **Known Limitations:** `mvn` and `gradle` are not installed globally on PATH on this host (reported honestly as `NEEDS_SETUP` unless `mvnw.cmd`/`gradlew.bat` is present); external MCP servers (`GitHub`, `Firecrawl`, `21st Magic`, `Stitch`, `Context7`, `Exa`) remain `OPTIONAL`/`NEEDS_SETUP` until configured in user-local `~/.gemini/config/mcp_config.json`.
+- **Maintenance & Compatibility Policy:** Semantic versioning (`MAJOR.MINOR.PATCH`); `1.x` preserves `.engineering/kit-installation.json` schema `1.0`, Windows PowerShell 5.1 compatibility, Gemini-only model constraints, and non-destructive `Preserve` collision defaults.

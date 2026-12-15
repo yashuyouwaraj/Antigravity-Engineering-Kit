@@ -354,6 +354,46 @@ if (Test-Path -Path $installerValidator -PathType Leaf) {
     }
 }
 
+$setupValidator = Join-Path $PSScriptRoot 'validate-setup.ps1'
+if (Test-Path -Path $setupValidator -PathType Leaf) {
+    & $setupValidator -RootPath $RootPath
+    if ($LASTEXITCODE -ne 0) {
+        Add-Fail "Setup & onboarding validation failed (scripts/validate-setup.ps1)"
+    } else {
+        Add-Pass "Setup & onboarding validation passed (scripts/validate-setup.ps1)"
+    }
+}
+
+$acceptanceValidator = Join-Path $PSScriptRoot 'validate-acceptance.ps1'
+if (Test-Path -Path $acceptanceValidator -PathType Leaf) {
+    & $acceptanceValidator -RootPath $RootPath
+    if ($LASTEXITCODE -ne 0) {
+        Add-Fail "End-to-end acceptance validation failed (scripts/validate-acceptance.ps1)"
+    } else {
+        Add-Pass "End-to-end acceptance validation passed (scripts/validate-acceptance.ps1)"
+    }
+}
+
+$v150Validator = Join-Path $PSScriptRoot 'validate-v150.ps1'
+if (Test-Path -Path $v150Validator -PathType Leaf) {
+    & $v150Validator -RootPath $RootPath
+    if ($LASTEXITCODE -ne 0) {
+        Add-Fail "v1.5.0 intelligent onboarding validation failed (scripts/validate-v150.ps1)"
+    } else {
+        Add-Pass "v1.5.0 intelligent onboarding validation passed (scripts/validate-v150.ps1)"
+    }
+}
+
+$v151Validator = Join-Path $PSScriptRoot 'validate-v151-e2e.ps1'
+if (Test-Path -Path $v151Validator -PathType Leaf) {
+    & $v151Validator -RootPath $RootPath
+    if ($LASTEXITCODE -ne 0) {
+        Add-Fail "v1.5.1 final E2E acceptance validation failed (scripts/validate-v151-e2e.ps1)"
+    } else {
+        Add-Pass "v1.5.1 final E2E acceptance validation passed (scripts/validate-v151-e2e.ps1)"
+    }
+}
+
 Write-Host ""
 Write-Host "Summary: $($script:Failures.Count) failure(s), $($script:Warnings.Count) warning(s)." -ForegroundColor Cyan
 

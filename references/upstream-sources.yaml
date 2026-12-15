@@ -112,27 +112,27 @@ sources:
 
   - name: addyosmani-agent-skills
     url: https://github.com/addyosmani/agent-skills
-    exact_path: skills/*/SKILL.md
+    exact_path: skills/{spec-driven-development,code-review-and-quality,frontend-ui-engineering}/SKILL.md
     license: MIT
     windows_compatibility: verified
     antigravity_compatibility: verified
     gemini_compatibility: verified
     intended_phase: 3
-    import_status: not-imported
+    import_status: selectively-adapted-in-v1.1.0
     verification_status: verified
-    notes: 26 skills; high-priority candidate for selective import.
+    notes: 26 skills; spec-driven-development, code-review-and-quality, and frontend-ui-engineering patterns selectively adapted for Gemini-only Antigravity in v1.1.0.
 
   - name: superpowers
     url: https://github.com/obra/superpowers
-    exact_path: skills/*/SKILL.md
+    exact_path: skills/{systematic-debugging,requesting-code-review}/SKILL.md
     license: MIT
     windows_compatibility: verified
     antigravity_compatibility: verified
     gemini_compatibility: partial
     intended_phase: 3
-    import_status: not-imported
+    import_status: selectively-adapted-in-v1.1.0
     verification_status: verified
-    notes: 14 skills; adapt minor Claude-specific phrasing on import.
+    notes: 14 skills; systematic-debugging and requesting-code-review patterns adapted for Gemini-only Antigravity and Windows 11 PowerShell 5.1 in v1.1.0.
 
   - name: reuse-before-build
     url: https://github.com/Ai-Eastern/reuse-before-build
@@ -244,15 +244,27 @@ sources:
 
   - name: playwright
     url: https://github.com/microsoft/playwright
-    exact_path: optional-reference
+    exact_path: docs/
     license: Apache-2.0
     windows_compatibility: verified
     antigravity_compatibility: partial
     gemini_compatibility: verified
     intended_phase: 8
-    import_status: optional-reference
+    import_status: adapted-in-v1.1.0
     verification_status: verified
-    notes: Optional browser automation reference; not installed or bundled in Phase 8 (uses Antigravity browser subagent).
+    notes: Playwright E2E locator, web-first assertion, and trace diagnostic patterns adapted into playwright-e2e skill in v1.1.0.
+
+  - name: prodsec-skills
+    url: https://github.com/RedHatProductSecurity/prodsec-skills
+    exact_path: skills/prompt-injection-mitigation/SKILL.md
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 13
+    import_status: selectively-adapted-in-v1.1.0
+    verification_status: verified
+    notes: Prompt injection mitigation and untrusted-input defense patterns selectively adapted into ai-security-and-guardrails skill in v1.1.0.
 
   - name: lighthouse
     url: https://github.com/GoogleChrome/lighthouse
@@ -1138,3 +1150,93 @@ sources:
     import_status: optional-unbundled-reference
     verification_status: verified
     notes: JavaScript/TypeScript mutation testing framework (Apache-2.0). Not bundled in kit.
+
+  - name: 21st-dev-skill
+    url: https://github.com/21st-dev/skill
+    exact_path: skills/*/SKILL.md
+    pinned_sha: b4a32b12f7ed89c510b64e2eb67ada97ce0d2b83
+    license: Apache-2.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 14
+    import_status: adopted-in-v1.2.0
+    verification_status: verified
+    notes: 5 genuine 21st.dev skills imported into upstream/skills/21st-dev/ and synced to .agents/skills/.
+
+  - name: 21st-dev-magic-mcp
+    url: https://github.com/21st-dev/magic-mcp
+    exact_path: upstream/integrations/21st-magic-mcp/
+    pinned_sha: 4c9de1cef4d47d37a5a5a02880c93e4a8c3b0847
+    license: ISC
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 14
+    import_status: integrated-opt-in-v1.2.0
+    verification_status: verified
+    notes: Opt-in MCP configuration in upstream/integrations/21st-magic-mcp/.
+
+  - name: microsoft-skills
+    url: https://github.com/microsoft/skills
+    exact_path: .github/plugins/{aks-skills,azure-observability,deep-wiki,foundry-iq-skills,microsoft-foundry}/
+    pinned_sha: a50fc3f32c922763fef923d8ce4623fd5badbf73
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 14
+    import_status: selectively-adopted-in-v1.2.0
+    verification_status: verified
+    notes: 5 selected Microsoft/Azure plugins imported into upstream/skills/microsoft/ and synced to .agents/skills/.
+
+  - name: awwwards-juliobsz
+    url: https://github.com/juliobsz/skills
+    exact_path: "{awwwards,jury}/"
+    pinned_sha: 9532295aa6e02a84225c5f41dcbe81386e8e1ca6
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 14
+    import_status: adopted-in-v1.2.0
+    verification_status: verified
+    notes: Genuine MIT-licensed Awwwards & Jury skills adopted in place of unlicensed/unrelated menervatripolska/awwwards-scroll-skills.
+
+  - name: magicui
+    url: https://github.com/magicuidesign/magicui
+    exact_path: apps/www/registry/magicui/
+    pinned_sha: 6874efdc42dec5d5d52005743abc69bf0e8c9fe7
+    license: MIT
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 14
+    import_status: adopted-in-v1.2.0
+    verification_status: verified
+    notes: 81 genuine MIT Magic UI registry components + registry.json + LICENSE.md vendored in upstream/libraries/magicui/.
+
+  - name: react-bits
+    url: https://github.com/DavidHDev/react-bits
+    exact_path: LICENSE.md
+    pinned_sha: ca1d7868e1b1f9f8896b263235e7bef8c9e2f3d8
+    license: MIT-with-Commons-Clause-v1.0
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 14
+    import_status: integrated-cli-registry-v1.2.0
+    verification_status: verified
+    notes: Official @react-bits shadcn/jsrepo CLI workflow + LICENSE.md under upstream/libraries/react-bits/.
+
+  - name: aceternity-ui
+    url: https://ui.aceternity.com/r/{name}.json
+    exact_path: upstream/libraries/aceternity-ui/
+    license: Proprietary-Aceternity-License
+    windows_compatibility: verified
+    antigravity_compatibility: verified
+    gemini_compatibility: verified
+    intended_phase: 14
+    import_status: integrated-official-registry-v1.2.0
+    verification_status: verified
+    notes: Official @aceternity shadcn registry workflow only; proprietary source not bulk-redistributed.

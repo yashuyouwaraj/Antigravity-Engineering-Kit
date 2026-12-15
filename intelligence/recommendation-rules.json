@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "baseline_profiles": ["core"],
+  "rules": [
+    {
+      "profile": "frontend",
+      "match_any_frameworks": ["React", "Next.js", "Vite", "Vue", "Svelte", "Angular", "Tailwind CSS"],
+      "reason": "Frontend framework or UI styling system detected"
+    },
+    {
+      "profile": "creative-web",
+      "optional": true,
+      "match_any_frameworks": ["Tailwind CSS", "Framer Motion", "Motion", "GSAP", "Three.js", "Magic UI", "React Bits", "Aceternity UI"],
+      "reason": "Creative UI, motion, or component library ecosystem detected"
+    },
+    {
+      "profile": "motion",
+      "optional": true,
+      "match_any_frameworks": ["GSAP", "Lenis", "Three.js", "React Three Fiber", "Theatre.js"],
+      "reason": "Advanced animation, scroll, or WebGL/3D stack detected"
+    },
+    {
+      "profile": "backend",
+      "match_any_languages": ["Java", "Python", "Go", "Rust", "C#"],
+      "match_any_frameworks": ["Express", "NestJS", "Fastify", "Spring Boot", "FastAPI", "Django", "Flask", "Mongoose"],
+      "match_any_databases": ["PostgreSQL", "MySQL", "MongoDB", "Redis", "SQLite"],
+      "reason": "Backend language, API framework, or database layer detected"
+    },
+    {
+      "profile": "ai",
+      "match_any_ai_rag": ["OpenAI", "LangChain", "LlamaIndex", "Anthropic", "Google GenAI", "ChromaDB", "Qdrant", "VectorDB", "RAG", "RAG/LLM", "LLM SDK", "Foundry"],
+      "reason": "AI, LLM, or RAG framework/dependencies detected"
+    },
+    {
+      "profile": "infrastructure",
+      "match_any_infra": ["Docker", "Kubernetes", "Terraform", "OpenTofu", "OpenTelemetry", "Prometheus"],
+      "reason": "Containerization, IaC, Kubernetes, or observability configuration detected"
+    },
+    {
+      "profile": "quality",
+      "match_any_testing": ["Jest", "Vitest", "Playwright", "Cypress", "pytest", "JUnit", "node:test"],
+      "match_any_cicd": ["GitHub Actions", "GitLab CI", "Azure Pipelines"],
+      "reason": "Testing framework or CI/CD pipeline detected"
+    },
+    {
+      "profile": "agents",
+      "optional": true,
+      "match_any_languages": ["TypeScript", "JavaScript", "Java", "Python", "Go", "Rust"],
+      "reason": "Multi-file engineering repository benefits from structured task contracts and spec-driven development"
+    },
+    {
+      "profile": "engineering",
+      "optional": true,
+      "match_any_languages": ["TypeScript", "JavaScript", "Java", "Python", "Go"],
+      "reason": "Genuine upstream Addy Osmani, Superpowers, and Explore Index engineering workflows"
+    },
+    {
+      "profile": "integrations",
+      "optional": true,
+      "match_any_mcp": ["github", "firecrawl", "magic-21st", "stitch", "context7", "exa"],
+      "match_any_ai_rag": ["OpenAI", "LangChain", "LlamaIndex", "Anthropic", "Google GenAI", "ChromaDB", "Qdrant", "RAG/LLM", "LLM SDK", "Foundry"],
+      "reason": "Optional MCP server integrations available for opt-in setup"
+    }
+  ]
+}

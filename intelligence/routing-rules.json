@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "routes": [
+    {
+      "intent": "ui",
+      "keywords": ["ui", "frontend", "component", "css", "tailwind", "design", "layout", "a11y", "accessibility", "awwwards", "landing"],
+      "upstream_skills": ["impeccable", "baseline-ui", "frontend-ui-engineering", "fixing-accessibility", "awwwards", "21st"],
+      "local_skills": ["frontend-engineering", "responsive-and-a11y-engineering", "design-system-intelligence"],
+      "global_skills": ["design-system", "ui-ux-pro-max", "ui-styling"],
+      "recommended_subagent": "implementer"
+    },
+    {
+      "intent": "debugging",
+      "keywords": ["debug", "bug", "error", "fail", "failing", "crash", "exception", "regression", "broken", "investigate"],
+      "upstream_skills": ["systematic-debugging", "debugging-and-error-recovery", "verification-before-completion"],
+      "local_skills": [],
+      "global_skills": [],
+      "recommended_subagent": "research"
+    },
+    {
+      "intent": "api",
+      "keywords": ["api", "rest", "graphql", "grpc", "endpoint", "controller", "fastapi", "express", "spring", "backend"],
+      "upstream_skills": ["api-and-interface-design"],
+      "local_skills": ["backend-architecture", "api-contract-engineering"],
+      "global_skills": [],
+      "recommended_subagent": "implementer"
+    },
+    {
+      "intent": "database",
+      "keywords": ["database", "db", "sql", "postgres", "mysql", "mongo", "mongoose", "prisma", "migration", "query", "index"],
+      "upstream_skills": ["deprecation-and-migration"],
+      "local_skills": ["database-engineering"],
+      "global_skills": [],
+      "recommended_subagent": "architect"
+    },
+    {
+      "intent": "rag",
+      "keywords": ["rag", "llm", "ai", "vector", "embedding", "retrieval", "chunk", "prompt", "foundry", "graphrag"],
+      "upstream_skills": ["foundry-iq"],
+      "local_skills": ["ai-rag-architecture", "ai-security-and-guardrails"],
+      "global_skills": [],
+      "recommended_subagent": "architect"
+    },
+    {
+      "intent": "security",
+      "keywords": ["security", "auth", "owasp", "xss", "sqli", "injection", "review", "audit", "vulnerability", "secret"],
+      "upstream_skills": ["security-and-hardening", "code-review-and-quality", "requesting-code-review"],
+      "local_skills": ["security-engineering", "supply-chain-security", "ai-security-and-guardrails"],
+      "global_skills": [],
+      "recommended_subagent": "research"
+    },
+    {
+      "intent": "distributed-systems",
+      "keywords": ["docker", "kubernetes", "k8s", "aks", "kafka", "queue", "otel", "opentelemetry", "observability", "terraform", "infra"],
+      "upstream_skills": ["aks-troubleshooting", "aks-cost-optimization", "assess-observability-health", "connect-observability"],
+      "local_skills": ["distributed-systems-and-messaging", "cloud-and-containers", "observability-and-backend-security"],
+      "global_skills": [],
+      "recommended_subagent": "architect"
+    },
+    {
+      "intent": "browser-testing",
+      "keywords": ["playwright", "e2e", "browser", "screenshot", "render", "dom", "cypress"],
+      "upstream_skills": ["browser-testing-with-devtools"],
+      "local_skills": ["playwright-e2e", "visual-quality-assurance"],
+      "global_skills": [],
+      "recommended_subagent": "browser"
+    },
+    {
+      "intent": "spec",
+      "keywords": ["spec", "plan", "architecture", "prd", "design", "rfc", "contract"],
+      "upstream_skills": ["spec-driven-development", "writing-plans", "brainstorming"],
+      "local_skills": ["orchestration", "task-contracts"],
+      "global_skills": [],
+      "recommended_subagent": "architect"
+    }
+  ]
+}
