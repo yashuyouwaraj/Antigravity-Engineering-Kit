@@ -428,6 +428,117 @@ Invoke-V152Fixture 'Step 13 Readiness & Environment Card Semantics (10 scenarios
     }
 }
 
+# Fixture 11: Central GEMINI.md Integration, Preservation, Lifecycle & Parity (20 criteria)
+Invoke-V152Fixture 'Central GEMINI.md Integration, Preservation & Lifecycle (20 criteria)' {
+    param($tmp)
+    # 20. Manifest/profile parity = 1619 and core includes GEMINI.md
+    $reg = Get-KitProfileRegistry -SourceRoot $RootPath
+    $manifest = Get-KitManifest -SourceRoot $RootPath
+    if ($manifest.OwnedPaths.Count -ne 1619) { throw "Expected 1619 manifest paths, got $($manifest.OwnedPaths.Count)" }
+    if ($reg.Profiles['core'].Files -notcontains 'GEMINI.md') { throw "core profile missing GEMINI.md" }
+    $geminiFile = Join-Path $RootPath 'GEMINI.md'
+    if (-not (Test-Path -LiteralPath $geminiFile -PathType Leaf)) { throw "Root GEMINI.md missing" }
+    if ((Get-Item -LiteralPath $geminiFile).Length -ge 24000) { throw "GEMINI.md exceeds 24,000-byte rule limit" }
+
+    # 1, 2, 11, 17, 19: Clean project minimal/core install -> GEMINI.md installed & VERIFIED, MCP offline
+    $pClean = Join-Path $tmp 'clean-core'
+    New-Item -ItemType Directory -Path $pClean -Force | Out-Null
+    $null = & (Join-Path $RootPath 'scripts\Install-Kit.ps1') -TargetPath $pClean -Profiles core -Json
+    $null = & (Join-Path $RootPath 'scripts\activation\Enable-KitMultiAgent.ps1') -TargetPath $pClean -Json
+    if (-not (Test-Path -LiteralPath (Join-Path $pClean 'GEMINI.md') -PathType Leaf)) { throw "Criterion 1/2: GEMINI.md not installed" }
+    $rdClean = ((& (Join-Path $RootPath 'scripts\activation\Test-KitAiReadiness.ps1') -TargetPath $pClean -Json) -join "`n") | ConvertFrom-Json
+    if ($rdClean.instruction_resolution.status -ne 'VERIFIED') { throw "Criterion 11/17: expected VERIFIED, got $($rdClean.instruction_resolution.status)" }
+    if ($rdClean.pipeline_stages.connect -ne 'EVALUATED_OFFLINE') { throw "Criterion 19: expected EVALUATED_OFFLINE, got $($rdClean.pipeline_stages.connect)" }
+
+    # 3, 4, 5: Recommended, Complete (full-kit), Custom (frontend -ResolveDependencies) all include core/GEMINI.md
+    $resRec = ((& (Join-Path $RootPath 'scripts\activation\Resolve-KitSkillReuse.ps1') -TargetPath $pClean -Mode Recommended -Json) -join "`n") | ConvertFrom-Json
+    if ($resRec.selected_profiles -notcontains 'core') { throw "Criterion 3: Recommended mode missing core" }
+    $pCustom = Join-Path $tmp 'custom-fe'
+    New-Item -ItemType Directory -Path $pCustom -Force | Out-Null
+    $null = & (Join-Path $RootPath 'scripts\Install-Kit.ps1') -TargetPath $pCustom -Profiles frontend -ResolveDependencies -Json
+    if (-not (Test-Path -LiteralPath (Join-Path $pCustom 'GEMINI.md') -PathType Leaf)) { throw "Criterion 5: Custom frontend install missing GEMINI.md" }
+    if ((Get-KitJsonProperty -Object $reg.Bundles -Name 'full-kit') -notcontains 'core') { throw "Criterion 4: full-kit bundle missing core" }
+
+    # 12, 13, 14, 15: Missing GEMINI.md -> NEEDS_SETUP; User-modified -> USER_MODIFIED & preserved by Repair/Update
+    Remove-Item -LiteralPath (Join-Path $pClean 'GEMINI.md') -Force
+    $resMissing = Get-KitInstructionResolution -KitRoot $RootPath -TargetPath $pClean
+    if ($resMissing.status -ne 'NEEDS_SETUP') { throw "Criterion 13: expected NEEDS_SETUP, got $($resMissing.status)" }
+    $null = & (Join-Path $RootPath 'scripts\lifecycle\Invoke-KitLifecycle.ps1') -TargetPath $pClean -Action Repair -Json
+    if (-not (Test-Path -LiteralPath (Join-Path $pClean 'GEMINI.md') -PathType Leaf)) { throw "Repair did not restore missing GEMINI.md" }
+    $customText = "# Custom Project Rules`r`nKeep all custom rules intact.`r`n"
+    Write-KitUtf8NoBomFile -Path (Join-Path $pClean 'GEMINI.md') -Content $customText
+    $resMod = Get-KitInstructionResolution -KitRoot $RootPath -TargetPath $pClean
+    if ($resMod.status -ne 'USER_MODIFIED') { throw "Criterion 12: expected USER_MODIFIED, got $($resMod.status)" }
+    $null = & (Join-Path $RootPath 'scripts\lifecycle\Invoke-KitLifecycle.ps1') -TargetPath $pClean -Action Repair -Json
+    if ([System.IO.File]::ReadAllText((Join-Path $pClean 'GEMINI.md')) -ne $customText) { throw "Criterion 14: Repair overwrote user-modified GEMINI.md" }
+    $null = & (Join-Path $RootPath 'scripts\lifecycle\Invoke-KitLifecycle.ps1') -TargetPath $pClean -Action Update -Json
+    if ([System.IO.File]::ReadAllText((Join-Path $pClean 'GEMINI.md')) -ne $customText) { throw "Criterion 15: Update overwrote user-modified GEMINI.md" }
+
+    # 6, 9, 10, 16, 18: Existing GEMINI.md preserved byte-for-byte; approved merge creates backup; uninstall preserves ambiguous
+    $pExistG = Join-Path $tmp 'exist-gemini'
+    New-Item -ItemType Directory -Path $pExistG -Force | Out-Null
+    $origG = "# Existing User GEMINI`r`nUser rule 1.`r`n"
+    Write-KitUtf8NoBomFile -Path (Join-Path $pExistG 'GEMINI.md') -Content $origG
+    $onbOut = ((& (Join-Path $RootPath 'scripts\onboarding\Start-KitOnboarding.ps1') -TargetPath $pExistG -ApproveRecommendations -Json) -join "`n") | ConvertFrom-Json
+    if ([System.IO.File]::ReadAllText((Join-Path $pExistG 'GEMINI.md')) -ne $origG) { throw "Criterion 6: Existing GEMINI.md was modified" }
+    if ($onbOut.instruction_status -ne 'PRESERVED') { throw "Criterion 6/18: expected PRESERVED, got $($onbOut.instruction_status)" }
+    if (-not (Test-Path -LiteralPath (Join-Path $pExistG '.engineering\GEMINI.kit-reference.md') -PathType Leaf)) { throw "Reference file not created" }
+    $mergeRes = Invoke-KitInstructionMerge -KitRoot $RootPath -TargetPath $pExistG -ApproveMerge
+    if ($mergeRes.status -ne 'MERGED_WITH_BACKUP' -or [string]::IsNullOrWhiteSpace($mergeRes.backup_id)) { throw "Criterion 9/10: Merge backup failed" }
+    $mergedTxt = [System.IO.File]::ReadAllText((Join-Path $pExistG 'GEMINI.md'))
+    if (-not $mergedTxt.StartsWith("# Existing User GEMINI")) { throw "Criterion 9: Original content not preserved at top" }
+    $null = & (Join-Path $RootPath 'scripts\Uninstall-Kit.ps1') -TargetPath $pExistG -Json
+    if (-not (Test-Path -LiteralPath (Join-Path $pExistG 'GEMINI.md') -PathType Leaf)) { throw "Criterion 16: Uninstall deleted user-owned GEMINI.md" }
+
+    # 7: Existing AGENTS.md only -> preserved, MERGE_RECOMMENDED
+    $pAgents = Join-Path $tmp 'exist-agents'
+    New-Item -ItemType Directory -Path $pAgents -Force | Out-Null
+    $origA = "# Existing AGENTS`r`nAgent rule 1.`r`n"
+    Write-KitUtf8NoBomFile -Path (Join-Path $pAgents 'AGENTS.md') -Content $origA
+    $resAgents = Get-KitInstructionResolution -KitRoot $RootPath -TargetPath $pAgents
+    if ($resAgents.status -ne 'MERGE_RECOMMENDED') { throw "Criterion 7: expected MERGE_RECOMMENDED, got $($resAgents.status)" }
+    if ([System.IO.File]::ReadAllText((Join-Path $pAgents 'AGENTS.md')) -ne $origA) { throw "Criterion 7: AGENTS.md modified" }
+
+    # 8: Both GEMINI.md and AGENTS.md exist -> CONFLICT, both preserved
+    $pBoth = Join-Path $tmp 'exist-both'
+    New-Item -ItemType Directory -Path $pBoth -Force | Out-Null
+    Write-KitUtf8NoBomFile -Path (Join-Path $pBoth 'GEMINI.md') -Content $origG
+    Write-KitUtf8NoBomFile -Path (Join-Path $pBoth 'AGENTS.md') -Content $origA
+    $null = & (Join-Path $RootPath 'scripts\Install-Kit.ps1') -TargetPath $pBoth -Profiles core -Json
+    $resBoth = Get-KitInstructionResolution -KitRoot $RootPath -TargetPath $pBoth
+    if ($resBoth.status -ne 'CONFLICT') { throw "Criterion 8: expected CONFLICT, got $($resBoth.status)" }
+    if ([System.IO.File]::ReadAllText((Join-Path $pBoth 'GEMINI.md')) -ne $origG) { throw "Criterion 8: GEMINI.md modified" }
+    if ([System.IO.File]::ReadAllText((Join-Path $pBoth 'AGENTS.md')) -ne $origA) { throw "Criterion 8: AGENTS.md modified" }
+}
+
+# Fixture 12: 10 Realistic Task-Routing Scenarios (Progressive Disclosure, Never All 139)
+Invoke-V152Fixture '10 Realistic Task-Routing Scenarios (Progressive Disclosure)' {
+    param($tmp)
+    $router = Join-Path $RootPath 'scripts\intelligence\Get-TaskResourceRoute.ps1'
+    $scenarios = @(
+        @{ Task = 'Build a React dashboard with Tailwind'; ExpectIntent = 'ui' },
+        @{ Task = 'Build a Spring Boot REST API backend'; ExpectIntent = 'api' },
+        @{ Task = 'Debug a failing production error and exception'; ExpectIntent = 'debugging' },
+        @{ Task = 'Build an AI RAG system with vector embeddings'; ExpectIntent = 'rag' },
+        @{ Task = 'Optimize PostgreSQL database query and index'; ExpectIntent = 'database' },
+        @{ Task = 'Conduct an OWASP security review and auth audit'; ExpectIntent = 'security' },
+        @{ Task = 'Redesign the UI layout for accessibility'; ExpectIntent = 'ui' },
+        @{ Task = 'Write an architecture spec and design plan'; ExpectIntent = 'spec' },
+        @{ Task = 'Verify full-stack browser E2E rendering with Playwright'; ExpectIntent = 'browser-testing' },
+        @{ Task = 'Simple helper refactor question'; ExpectIntent = 'spec' }
+    )
+    foreach ($sc in $scenarios) {
+        $out = ((& $router -Task $sc.Task -TargetPath $RootPath -Json) -join "`n") | ConvertFrom-Json
+        if ($out.matched_intent -ne $sc.ExpectIntent) {
+            throw "Task '$($sc.Task)' routed to '$($out.matched_intent)' instead of '$($sc.ExpectIntent)'"
+        }
+        $totalSelected = @($out.upstream_skills).Count + @($out.local_skills).Count + @($out.global_skills).Count
+        if ($totalSelected -eq 0 -or $totalSelected -gt 20) {
+            throw "Progressive disclosure failed for '$($sc.Task)': selected $totalSelected skills"
+        }
+    }
+}
+
 Write-Host ""
 Write-Host "v1.5.2 Fixtures executed: $($script:FixtureCount)" -ForegroundColor Cyan
 if ($script:Failures.Count -gt 0) {

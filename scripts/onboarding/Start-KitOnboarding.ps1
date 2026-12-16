@@ -115,6 +115,8 @@ $resObj = $resOut | ConvertFrom-Json
 $mcpNeedsSetup = @($resObj.resources | Where-Object { $_.category -eq 'mcp-server' -and $_.status -eq 'NEEDS_SETUP' } | ForEach-Object { $_.id })
 $mcpConfigured = @($resObj.resources | Where-Object { $_.category -eq 'mcp-server' -and $_.status -in @('CONFIGURED', 'AUTHENTICATED', 'CONNECTED', 'VERIFIED') } | ForEach-Object { $_.id })
 
+$instRes = Get-KitInstructionResolution -KitRoot $kitRoot -TargetPath $profile.target_path -WriteReferenceIfPreserved
+
 $langs = @($profile.languages | ForEach-Object { $_.name }) -join ', '
 $fws = @($profile.frameworks | ForEach-Object { $_.name }) -join ', '
 $prereqLine = if (@($recs.missing_prerequisites).Count -gt 0) { $recs.missing_prerequisites -join '; ' } else { 'none' }
@@ -128,6 +130,7 @@ $reportLines = @(
     "- **Detected Frameworks:** $(if ($fws) { $fws } else { 'none' })",
     "- **Installed Profiles:** $($instObj.installed_profiles -join ', ')",
     "- **Installation Validation:** $($valObj.status) (integrity_ok=$($valObj.integrity_ok))",
+    "- **Central Instruction (`GEMINI.md`):** $($instRes.status) -- $($instRes.recommendation)",
     "- **Global Skills Reused:** $($recs.global_reused -join ', ')",
     "- **Duplicate Skill Warnings:** $dupLine",
     "- **Missing Prerequisites:** $prereqLine",
@@ -150,6 +153,8 @@ $finalObj = [PSCustomObject]@{
     installed_profiles    = $instObj.installed_profiles
     validation_status     = $valObj.status
     integrity_ok          = $valObj.integrity_ok
+    instruction_status    = $instRes.status
+    instruction_detail    = $instRes
     missing_prerequisites = $recs.missing_prerequisites
     duplicate_warnings    = $recs.duplicate_warnings
     java_build_status     = $resObj.java_build_readiness.status

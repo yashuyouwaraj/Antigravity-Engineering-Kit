@@ -273,9 +273,24 @@ The kit defines and coordinates a multi-agent workflow without modifying or shad
 
 ---
 
-## I. Skills and Resource Usage
+## I. Skills, `GEMINI.md` Orchestration, and Resource Usage
 
-Antigravity Engineering Kit follows **progressive disclosure** so context budgets stay fast and focused. **Do not load all 139 skills into every conversation**—doing so wastes context tokens, increases noise, and degrades instruction adherence.
+The kit includes a central root instruction file ([GEMINI.md](GEMINI.md)) as part of the `core` profile. When you open an onboarded repository in Google Antigravity Desktop, Antigravity automatically discovers `GEMINI.md` (walking up from your working directory to the repository root) and applies it alongside `.agents/rules/*.md`.
+
+### How Automatic Orchestration Works
+
+- **Automatic Task Classification:** Ordinary natural-language prompts (e.g., *"Build a modern SaaS dashboard"*, *"Fix this API bug"*, *"Optimize database queries"*) are classified across 12+ domains simultaneously without requiring you to name skills or plugins.
+- **3-Level Progressive Skill Loading:** Antigravity injects only skill names and descriptions at session start. `GEMINI.md` instructs Gemini to read only the relevant `SKILL.md` files on demand (**never loading all 139 skills into every conversation**).
+- **Global Skill Reuse:** Prioritizes existing project resources, then global skills (`~/.agents/skills/`, such as `ui-ux-pro-max`), then kit skills (`.agents/skills/`), avoiding duplicate installations.
+- **Superpowers Discovery:** Uses genuine installed Superpowers workflows (`brainstorming`, `systematic-debugging`, `test-driven-development`, `writing-plans`, `executing-plans`, `verification-before-completion`, `requesting-code-review`) when warranted, without forcing ceremony on simple questions.
+- **MCP & Agent Honesty:** Distinguishes configured/resource-accessible MCP servers from callable session tools and static agent definitions from live `invoke_subagent` execution.
+
+### Existing Instruction Preservation & Safe Merge
+
+- **Clean repo:** `core` installs canonical `GEMINI.md` into the target root.
+- **Existing `GEMINI.md` or `AGENTS.md`:** Preserved byte-for-byte (`PRESERVED`, `MERGE_RECOMMENDED`, or `CONFLICT`). Onboarding writes `.engineering/GEMINI.kit-reference.md` so you can review or run an explicit user-approved merge (`Invoke-KitInstructionMerge -ApproveMerge`, which creates a backup first).
+- **Updating & Removing:** `Invoke-KitLifecycle.ps1` uses 3-way SHA256 checks (`USER_MODIFIED` files are never overwritten during `Repair`/`Update`), and `Uninstall-Kit.ps1` only removes unmodified kit-owned `GEMINI.md` files (preserving ambiguous or user-owned instructions).
+- **Verifying Instruction Readiness:** Run `scripts/activation/Test-KitAiReadiness.ps1 -TargetPath "<repo>"` (or check GUI Step 4/11/13) to inspect `instruction_resolution.status` (`VERIFIED`, `INSTALLED`, `PRESERVED`, `USER_MODIFIED`, `MERGE_RECOMMENDED`, `CONFLICT`, `NEEDS_SETUP`), then open the workspace in a fresh Antigravity Desktop session to verify live loading.
 
 ### Recommended Workflow Inside Antigravity
 

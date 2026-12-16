@@ -184,6 +184,8 @@ $verifyStage = if (-not ($integrityOk -and $securityIssues.Count -eq 0)) {
     'VERIFIED_STATIC'
 }
 
+$instRes = Get-KitInstructionResolution -KitRoot $kitRoot -TargetPath $targetCanon
+
 $out = [PSCustomObject]@{
     schema_version           = '1.0'
     target_path              = $targetCanon
@@ -195,6 +197,7 @@ $out = [PSCustomObject]@{
         verify    = $verifyStage
         ready     = $readyState
     }
+    instruction_resolution   = $instRes
     integrity_ok             = $integrityOk
     missing_resources_count  = $missingCount
     modified_resources_count = $modifiedCount

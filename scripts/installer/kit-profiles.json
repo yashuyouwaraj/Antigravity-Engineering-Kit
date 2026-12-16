@@ -26,6 +26,7 @@
       "description": "Core Antigravity rules, Gravitas integration, approval gates, shared installer runtime, and offline installation validator.",
       "depends_on": [],
       "files": [
+        "GEMINI.md",
         ".agents/rules/approval-policy.md",
         ".agents/rules/core-engineering.md",
         ".agents/rules/reuse-first.md",

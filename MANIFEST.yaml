@@ -2643,6 +2643,10 @@ owned_files:
     category: kit-asset
     ownership: kit
     phase: 18
+  - path: GEMINI.md
+    category: native-rule
+    ownership: kit
+    phase: 20
   - path: README.md
     category: kit-asset
     ownership: kit

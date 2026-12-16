@@ -613,11 +613,23 @@ function Render-AnalysisCards {
     $kitInstalled = if ($null -ne $aiState) { [bool](Get-KitJsonProperty -Object $aiState -Name 'kit_installed' -DefaultValue $false) } else { $false }
     $localSkCount = if ($null -ne $aiState) { @(Get-KitJsonProperty -Object $aiState -Name 'local_skills' -DefaultValue @()).Count } else { 0 }
     $stackStr = (@($fws) + @($langs) | Where-Object { $_ }) -join ', '
+    $instRes = Get-KitInstructionResolution -KitRoot $kitRoot -TargetPath $state.TargetPath
+    $instTone = switch ($instRes.status) {
+        'VERIFIED'          { 'Success' }
+        'INSTALLED'         { 'Info' }
+        'PRESERVED'         { 'Info' }
+        'USER_MODIFIED'     { 'Info' }
+        'MERGE_RECOMMENDED' { 'Warning' }
+        'CONFLICT'          { 'Warning' }
+        'BLOCKED'           { 'Error' }
+        default             { 'Warning' }
+    }
     $pairs = @(
         @{ T = 'Detected Stack'; S = $stackStr; B = 'Analyzed'; Tone = 'Info' },
         @{ T = 'Package Managers & Testing'; S = ((@($pms) + @($tests) | Where-Object { $_ }) -join ', '); B = 'Detected'; Tone = 'Success' },
         @{ T = 'Scan Performance'; S = "Scanned $($p.scan_stats.files_scanned) files in $($p.scan_stats.duration_ms) ms"; B = 'Read-Only'; Tone = 'Info' },
-        @{ T = 'Existing AI Infrastructure'; S = $(if ($kitInstalled) { "Kit installed ($localSkCount local skills)" } else { 'Fresh repository (no prior kit)' }); B = $(if ($kitInstalled) { 'Installed' } else { 'Fresh' }); Tone = $(if ($kitInstalled) { 'Success' } else { 'Neutral' }) }
+        @{ T = 'Existing AI Infrastructure'; S = $(if ($kitInstalled) { "Kit installed ($localSkCount local skills)" } else { 'Fresh repository (no prior kit)' }); B = $(if ($kitInstalled) { 'Installed' } else { 'Fresh' }); Tone = $(if ($kitInstalled) { 'Success' } else { 'Neutral' }) },
+        @{ T = 'Central Instruction (GEMINI.md)'; S = $instRes.recommendation; B = $instRes.status; Tone = $instTone }
     )
     foreach ($item in $pairs) {
         $sub = if ([string]::IsNullOrWhiteSpace($item.S)) { 'None detected' } else { $item.S }
@@ -725,8 +737,12 @@ function Render-ReviewCards {
     $credBadge = if ($skipCreds) { 'SKIPPED' } else { 'CONFIGURED' }
     $mcpSub = if ($state.SkipAllMcp) { 'All optional MCPs skipped' } else { "$(@($state.McpIntegrations).Count) MCP entries discovered (optional)" }
     $agentSub = if ($state.SkipAgentActivation) { 'Skipped by user' } else { "$(@($state.DiscoveredAgents).Count) existing agents discovered & reused" }
+    $instRev = Get-KitInstructionResolution -KitRoot $kitRoot -TargetPath $state.TargetPath
+    $instRevBadge = if ($instRev.status -in @('PRESERVED', 'USER_MODIFIED', 'CONFLICT', 'MERGE_RECOMMENDED')) { 'PRESERVE_EXISTING' } else { 'INSTALL_GEMINI_MD' }
+    $instRevTone = if ($instRev.status -eq 'CONFLICT') { 'Warning' } else { 'Info' }
     $cards = @(
         @{ T = 'Core: Target & Profiles'; S = "$($state.TargetPath)`n$($state.Mode) | $($state.InstallChoice) ($($state.SelectedProfiles -join ', '))"; B = "$skillCnt Skills"; Tone = 'Success' },
+        @{ T = 'Central Instruction (GEMINI.md)'; S = $instRev.recommendation; B = $instRevBadge; Tone = $instRevTone },
         @{ T = 'Optional: Credentials'; S = $credSub; B = $credBadge; Tone = $(if ($skipCreds) { 'Neutral' } else { 'Info' }) },
         @{ T = 'Optional: MCP Integrations'; S = $mcpSub; B = $(if ($state.SkipAllMcp) { 'SKIPPED' } else { 'OPTIONAL' }); Tone = 'Neutral' },
         @{ T = 'Agent Availability'; S = $agentSub; B = $(if ($state.SkipAgentActivation) { 'SKIPPED' } else { 'REUSE_READY' }); Tone = $(if ($state.SkipAgentActivation) { 'Neutral' } else { 'Info' }) }

@@ -742,6 +742,14 @@ function Format-KitGuiReadinessDiagnostics {
 
     $sb = New-Object System.Text.StringBuilder
     [void]$sb.AppendLine('=== STEP 13 VERIFICATION & READINESS DIAGNOSTICS ===')
+    if ($null -ne $ReadinessReport) {
+        $instRes = Get-KitJsonProperty -Object $ReadinessReport -Name 'instruction_resolution' -DefaultValue $null
+        if ($null -ne $instRes) {
+            [void]$sb.AppendLine('')
+            [void]$sb.AppendLine("[INSTRUCTION] Status=$($instRes.status) | GeminiExists=$($instRes.gemini_exists) | AgentsExists=$($instRes.agents_exists) | KitManaged=$($instRes.kit_managed) | HashMatch=$($instRes.hash_matches_kit)")
+            [void]$sb.AppendLine("  Guidance:  $($instRes.recommendation)")
+        }
+    }
     foreach ($st in $StageViewModels) {
         [void]$sb.AppendLine('')
         [void]$sb.AppendLine("[$($st.Stage)] $($st.DisplayLabel) (raw=$($st.RawStatus))")

@@ -31,13 +31,14 @@ powershell -ExecutionPolicy Bypass -File .\scripts\Test-KitInstallation.ps1 -Tar
 powershell -ExecutionPolicy Bypass -File .\scripts\setup\Test-KitResources.ps1 -TargetPath "D:\Projects\MyApp"
 ```
 
-After installation, open `D:\Projects\MyApp` in **Antigravity Desktop** (or start a new session) so Antigravity discovers `.agents/skills/*/SKILL.md`.
+After installation, open `D:\Projects\MyApp` in **Antigravity Desktop** (or start a new session) so Antigravity loads the root `GEMINI.md` orchestration guide (installed with `core`, or preserved byte-for-byte with a `.engineering/GEMINI.kit-reference.md` reference if your repository already had a custom `GEMINI.md` or `AGENTS.md`) and discovers `.agents/skills/*/SKILL.md`.
 
-### Example Prompts in Antigravity Desktop
-- *"Build an Awwwards-quality creative portfolio using the installed motion and frontend skills."*
-- *"Find an existing React Bits component before creating a new one."*
-- *"Use Superpowers systematic debugging to investigate this test failure."*
-- *"Use the Google Stitch integration to support the UI design workflow."*
+### Example Prompts in Antigravity Desktop (Automatic Orchestration)
+With `GEMINI.md` in place, you do not need to name skills, plugins, or agents explicitly—ordinary prompts work automatically:
+- *"Build a modern SaaS dashboard."* (routes to frontend, UI/UX, design system, accessibility, and testing skills)
+- *"Fix this production API bug."* (routes to systematic debugging, backend/framework skills, and verification)
+- *"Optimize these PostgreSQL queries."* (routes to database engineering and performance skills)
+- *"Research the latest Next.js App Router patterns."* (uses Context7/Exa when callable in the active session, or reports unavailable tools honestly)
 
 ---
 

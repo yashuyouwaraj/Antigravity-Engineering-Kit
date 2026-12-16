@@ -1032,3 +1032,157 @@ function Remove-KitEmptyDirectories {
         }
     }
 }
+
+function Get-KitInstructionResolution {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$KitRoot,
+        [Parameter(Mandatory = $true)]
+        [string]$TargetPath,
+        [switch]$WriteReferenceIfPreserved
+    )
+
+    if ((($TargetPath -replace '/', '\') -split '\\') -contains '..') {
+        throw "Path traversal segment '..' rejected: '$TargetPath'"
+    }
+    if (Test-KitUnsafePathInput -Path $TargetPath) {
+        throw "Unsafe TargetPath rejected: '$TargetPath'"
+    }
+    $targetCanon = Get-KitCanonicalPath -Path $TargetPath
+    if (-not (Test-Path -LiteralPath $targetCanon -PathType Container)) {
+        return [PSCustomObject]@{
+            target_path            = $targetCanon
+            gemini_exists          = $false
+            agents_exists          = $false
+            kit_managed            = $false
+            hash_matches_kit       = $false
+            hash_matches_installed = $false
+            status                 = 'BLOCKED'
+            recommendation         = 'Target directory does not exist.'
+            reference_file         = ''
+        }
+    }
+
+    $kitGemini = Join-Path $KitRoot 'GEMINI.md'
+    $kitHash = if (Test-Path -LiteralPath $kitGemini -PathType Leaf) { Get-KitFileSha256 -Path $kitGemini } else { '' }
+    $targetGemini = Join-Path $targetCanon 'GEMINI.md'
+    $targetAgents = Join-Path $targetCanon 'AGENTS.md'
+
+    $geminiExists = Test-Path -LiteralPath $targetGemini -PathType Leaf
+    $agentsExists = Test-Path -LiteralPath $targetAgents -PathType Leaf
+    $diskHash = if ($geminiExists) { Get-KitFileSha256 -Path $targetGemini } else { '' }
+
+    $kitManaged = $false
+    $instHash = ''
+    $statePath = Join-Path $targetCanon '.engineering\kit-installation.json'
+    if (Test-Path -LiteralPath $statePath -PathType Leaf) {
+        try {
+            $st = ConvertFrom-KitJson -Path $statePath
+            $filesObj = Get-KitJsonProperty -Object $st -Name 'files' -DefaultValue $null
+            if ($null -ne $filesObj) {
+                $rec = Get-KitJsonProperty -Object $filesObj -Name 'GEMINI.md' -DefaultValue $null
+                if ($null -ne $rec) {
+                    $kitManaged = [bool](Get-KitJsonProperty -Object $rec -Name 'managed_by_kit' -DefaultValue $false)
+                    $instHash = [string](Get-KitJsonProperty -Object $rec -Name 'sha256' -DefaultValue '')
+                }
+            }
+        } catch {
+            $kitManaged = $false
+        }
+    }
+
+    $hashMatchesKit = ($geminiExists -and -not [string]::IsNullOrWhiteSpace($kitHash) -and ($diskHash -eq $kitHash))
+    $hashMatchesInst = ($geminiExists -and -not [string]::IsNullOrWhiteSpace($instHash) -and ($diskHash -eq $instHash))
+
+    $status = 'NEEDS_SETUP'
+    $recommendation = 'Install canonical GEMINI.md via core profile.'
+    if (-not $geminiExists -and $agentsExists) {
+        $status = 'MERGE_RECOMMENDED'
+        $recommendation = 'Existing AGENTS.md preserved; review .engineering/GEMINI.kit-reference.md or approve adding GEMINI.md for Antigravity discovery.'
+    } elseif ($geminiExists -and $agentsExists -and -not $kitManaged) {
+        $status = 'CONFLICT'
+        $recommendation = 'Both custom GEMINI.md and AGENTS.md exist and were preserved; review for conflicting instructions before merging.'
+    } elseif ($geminiExists -and $kitManaged) {
+        if ($hashMatchesInst -and $hashMatchesKit) {
+            $status = 'VERIFIED'
+            $recommendation = 'Canonical kit GEMINI.md installed and hash-verified.'
+        } elseif ($hashMatchesInst) {
+            $status = 'INSTALLED'
+            $recommendation = 'Kit GEMINI.md installed (newer canonical version available in kit).'
+        } else {
+            $status = 'USER_MODIFIED'
+            $recommendation = 'Kit GEMINI.md was customized by user and will be preserved.'
+        }
+    } elseif ($geminiExists -and -not $kitManaged) {
+        if ($hashMatchesKit) {
+            $status = 'INSTALLED'
+            $recommendation = 'Canonical GEMINI.md content present (unmanaged).'
+        } else {
+            $status = 'PRESERVED'
+            $recommendation = 'Existing user-owned GEMINI.md preserved byte-for-byte; use .engineering/GEMINI.kit-reference.md or user-approved merge.'
+        }
+    }
+
+    $refPathOut = ''
+    if ($WriteReferenceIfPreserved -and ($status -in @('PRESERVED', 'MERGE_RECOMMENDED', 'CONFLICT', 'USER_MODIFIED')) -and (Test-Path -LiteralPath $kitGemini -PathType Leaf)) {
+        $engDir = Join-Path $targetCanon '.engineering'
+        if (-not (Test-Path -LiteralPath $engDir -PathType Container)) {
+            [System.IO.Directory]::CreateDirectory($engDir) | Out-Null
+        }
+        $refFile = Join-Path $engDir 'GEMINI.kit-reference.md'
+        Copy-KitFileAtomic -SourcePath $kitGemini -DestinationPath $refFile
+        $refPathOut = '.engineering/GEMINI.kit-reference.md'
+    }
+
+    return [PSCustomObject]@{
+        target_path            = $targetCanon
+        gemini_exists          = $geminiExists
+        agents_exists          = $agentsExists
+        kit_managed            = $kitManaged
+        hash_matches_kit       = $hashMatchesKit
+        hash_matches_installed = $hashMatchesInst
+        status                 = $status
+        recommendation         = $recommendation
+        reference_file         = $refPathOut
+    }
+}
+
+function Invoke-KitInstructionMerge {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$KitRoot,
+        [Parameter(Mandatory = $true)]
+        [string]$TargetPath,
+        [switch]$ApproveMerge
+    )
+
+    if (-not $ApproveMerge) {
+        throw "Instruction merge requires explicit -ApproveMerge authorization."
+    }
+    $targetCanon = Assert-KitValidTargetRoot -TargetPath $TargetPath -SourceRoot $KitRoot
+    $kitGemini = Join-Path $KitRoot 'GEMINI.md'
+    if (-not (Test-Path -LiteralPath $kitGemini -PathType Leaf)) {
+        throw "Canonical kit GEMINI.md not found at '$kitGemini'."
+    }
+    $targetGemini = Join-Path $targetCanon 'GEMINI.md'
+    $backupId = ''
+    if (Test-Path -LiteralPath $targetGemini -PathType Leaf) {
+        $bInfo = New-KitBackup -TargetRoot $targetCanon -RelativePaths @('GEMINI.md') -Reason 'instruction-merge'
+        $backupId = $bInfo.BackupId
+        $existingRaw = [System.IO.File]::ReadAllText($targetGemini, [System.Text.Encoding]::UTF8)
+        $marker = '<!-- Antigravity-Engineering-Kit Orchestration Reference -->'
+        if ($existingRaw -match [regex]::Escape($marker)) {
+            return [PSCustomObject]@{ status = 'ALREADY_MERGED'; backup_id = $backupId; target_file = 'GEMINI.md' }
+        }
+        $kitRaw = [System.IO.File]::ReadAllText($kitGemini, [System.Text.Encoding]::UTF8)
+        $kitBody = $kitRaw -replace '(?s)^---\r?\n.*?\r?\n---\r?\n*', ''
+        $merged = $existingRaw.TrimEnd() + "`r`n`r`n---`r`n`r`n$marker`r`n`r`n" + $kitBody
+        Write-KitUtf8NoBomFile -Path $targetGemini -Content $merged
+        return [PSCustomObject]@{ status = 'MERGED_WITH_BACKUP'; backup_id = $backupId; target_file = 'GEMINI.md' }
+    } else {
+        Copy-KitFileAtomic -SourcePath $kitGemini -DestinationPath $targetGemini
+        return [PSCustomObject]@{ status = 'INSTALLED'; backup_id = ''; target_file = 'GEMINI.md' }
+    }
+}
