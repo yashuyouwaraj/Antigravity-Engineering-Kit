@@ -566,6 +566,32 @@ States: `DISCOVERED`, `INSTALLED`, `CONFIGURED`, `AUTHENTICATED`, `CONNECTED`, `
 | `/production-ready` | Pre-launch checklist, security, observability, rollback | `shipping-and-launch`, `release-quality-gates`, `observability-and-instrumentation` | `/production-ready audit before release` | Report static vs runtime gaps honestly |
 | `/performance` | Frontend CWV, motion, and backend/DB profiling | `performance-optimization`, `fixing-motion-performance`, `database-engineering` | `/performance reduce dashboard LCP` | Static bottleneck analysis if profiler absent |
 
+### 9.3 Superpowers Skill Slash Commands (Native Antigravity `/<skill-name>` Triggers)
+
+> **Verified Live in Antigravity Desktop:** Typing `/<skill-name>` (matching a skill's frontmatter `name`) is a **native Antigravity skill slash command** (e.g., `/using-superpowers` resolves directly to `.agents/skills/using-superpowers/SKILL.md` and instructs the agent to read and follow it). Any `/superpowers` umbrella syntax is a routing convention only.
+
+| Native Skill Slash Command | Exact `SKILL.md` Path | Purpose | Example Prompt | Fallback |
+| :--- | :--- | :--- | :--- | :--- |
+| `/using-superpowers` | `.agents/skills/using-superpowers/SKILL.md` | Establish skill-first discovery discipline at session start | `/using-superpowers for this task` | Use `GEMINI.md` 10-step lifecycle |
+| `/brainstorming` | `.agents/skills/brainstorming/SKILL.md` | Clarify requirements, constraints, and design options before coding | `/brainstorming a multi-tenant billing module` | Ask concise clarifying questions directly |
+| `/writing-plans` | `.agents/skills/writing-plans/SKILL.md` | Break an approved spec into ordered, verifiable implementation steps | `/writing-plans for the auth refactor` | Draft concise numbered steps directly |
+| `/test-driven-development` | `.agents/skills/sp-test-driven-development/SKILL.md` | Red-Green-Refactor TDD (note: shares frontmatter `name` with `.agents/skills/test-driven-development/SKILL.md`) | `/test-driven-development for the rate limiter` | Write regression test alongside minimal fix |
+| `/systematic-debugging` | `.agents/skills/systematic-debugging/SKILL.md` | Root-cause investigation before proposing fixes | `/systematic-debugging why WebSocket reconnects loop` | Trace logs and callers directly |
+| `/executing-plans` | `.agents/skills/executing-plans/SKILL.md` | Execute a written implementation plan inline in the current session | `/executing-plans for the checkout plan` | Apply incremental verified slices |
+| `/subagent-driven-development` | `.agents/skills/subagent-driven-development/SKILL.md` | Dispatch independent plan tasks to subagents in-session | `/subagent-driven-development for API and UI tasks` | Execute sequentially if subagents unavailable |
+| `/dispatching-parallel-agents` | `.agents/skills/dispatching-parallel-agents/SKILL.md` | Fan out 2+ independent tasks without shared state | `/dispatching-parallel-agents to investigate 3 services` | Run tasks sequentially in main session |
+| `/using-git-worktrees` | `.agents/skills/using-git-worktrees/SKILL.md` | Create an isolated workspace/worktree before feature work | `/using-git-worktrees for payment v2` | Use `invoke_subagent(..., Workspace="branch")` |
+| `/requesting-code-review` | `.agents/skills/requesting-code-review/SKILL.md` | Request pre-merge multi-axis code review against requirements | `/requesting-code-review before merge` | Run `code-review-and-quality` checklist |
+| `/receiving-code-review` | `.agents/skills/receiving-code-review/SKILL.md` | Verify and evaluate review feedback before implementing changes | `/receiving-code-review on these PR comments` | Verify each suggestion against code/tests |
+| `/verification-before-completion` | `.agents/skills/verification-before-completion/SKILL.md` | Run fresh verification commands and confirm output before claiming done | `/verification-before-completion before final report` | Run deterministic test commands directly |
+| `/finishing-a-development-branch` | `.agents/skills/finishing-a-development-branch/SKILL.md` | Decide merge/PR/cleanup after implementation and tests pass | `/finishing-a-development-branch after tests pass` | Summarize verified state without pushing |
+| `/writing-skills` | `.agents/skills/writing-skills/SKILL.md` | Author, edit, and verify a new or updated Agent Skill | `/writing-skills for Redis caching` | Follow `agy-customizations` skill format |
+| `/diagnosing-superpowers` | `.agents/skills/diagnosing-superpowers/SKILL.md` | Post-mortem when a Superpowers session skipped steps or stalled | `/diagnosing-superpowers on the last session` | Inspect session transcript and step logs |
+
+**Chained Native Skill Sequences:**
+- **New Feature:** `/brainstorming` → `/writing-plans` → `/test-driven-development` → `/executing-plans` (or `/subagent-driven-development`) → `/verification-before-completion` → `/requesting-code-review` → `/finishing-a-development-branch`.
+- **Bug / Regression:** `/systematic-debugging` → `/test-driven-development` → `/verification-before-completion`.
+
 ---
 
 ## 10. Practical Invocation Examples
