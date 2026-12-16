@@ -284,6 +284,7 @@ if ([System.IO.Directory]::Exists($canonTarget)) {
 }
 
 if ($DryRun) {
+    $dryGitHygiene = if ([System.IO.Directory]::Exists($canonTarget)) { Set-KitManagedGitIgnore -TargetPath $canonTarget -DryRun } else { $null }
     $planSummary = [PSCustomObject]@{
         mode                    = 'dry-run'
         kit_version             = $manifest.Version
@@ -297,6 +298,7 @@ if ($DryRun) {
         planned_overwrite       = @($plannedEntries | Where-Object { $_.action -eq 'overwrite' }).Count
         planned_skip_preserve   = @($plannedEntries | Where-Object { $_.action -eq 'skip_preserve' }).Count
         planned_unchanged       = @($plannedEntries | Where-Object { $_.action -eq 'unchanged' }).Count
+        git_hygiene             = $dryGitHygiene
         operations              = @($plannedEntries | Select-Object path, profile, classification, action, managed_by_kit)
     }
     if ($Json) {
@@ -463,6 +465,7 @@ try {
     $null = Write-KitTransactionJournal -TargetRoot $canonTarget -TransactionId $txId -Status 'committed' -BackupId $backupId -Operation $(if ($Update) { 'update' } else { 'install' }) -PlannedPaths @($mutatingEntries | ForEach-Object { $_.path })
 
     $prunedCount = Invoke-KitBackupPruning -TargetRoot $canonTarget -Retention $BackupRetention -ProtectedBackupIds @($backupId)
+    $gitHygiene = Set-KitManagedGitIgnore -TargetPath $canonTarget
 
     $result = [PSCustomObject]@{
         status                  = 'committed'
@@ -477,6 +480,7 @@ try {
         overwritten_count       = @($plannedEntries | Where-Object { $_.action -eq 'overwrite' }).Count
         preserved_count         = @($plannedEntries | Where-Object { $_.action -eq 'skip_preserve' }).Count
         unchanged_count         = @($plannedEntries | Where-Object { $_.action -eq 'unchanged' }).Count
+        git_hygiene             = $gitHygiene
     }
 
     if ($Json) {

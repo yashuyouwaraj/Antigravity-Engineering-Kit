@@ -2647,6 +2647,10 @@ owned_files:
     category: native-rule
     ownership: kit
     phase: 20
+  - path: Install-Antigravity-Engineering-Kit.cmd
+    category: tooling
+    ownership: kit
+    phase: 20
   - path: README.md
     category: kit-asset
     ownership: kit
@@ -2971,6 +2975,18 @@ owned_files:
     category: tooling
     ownership: kit
     phase: 18
+  - path: Uninstall-Antigravity-Engineering-Kit.cmd
+    category: tooling
+    ownership: kit
+    phase: 20
+  - path: scripts/Start-KitUninstallerGui.ps1
+    category: tooling
+    ownership: kit
+    phase: 20
+  - path: scripts/gui/Kit-GuiTheme.xaml
+    category: tooling
+    ownership: kit
+    phase: 20
   - path: scripts/Uninstall-Kit.ps1
     category: tooling
     ownership: kit

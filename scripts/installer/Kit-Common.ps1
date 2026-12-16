@@ -1186,3 +1186,245 @@ function Invoke-KitInstructionMerge {
         return [PSCustomObject]@{ status = 'INSTALLED'; backup_id = ''; target_file = 'GEMINI.md' }
     }
 }
+
+function Get-KitManagedGitIgnorePatterns {
+    [CmdletBinding()]
+    param()
+
+    return @(
+        'Uninstall-Antigravity-Engineering-Kit.cmd',
+        'scripts/Start-KitUninstallerGui.ps1',
+        'scripts/Uninstall-Kit.ps1',
+        'scripts/gui/Kit-GuiTheme.xaml',
+        '.engineering/kit-installation.json',
+        '.engineering/.kit-transaction.json',
+        '.engineering/.kit-install.lock',
+        '.engineering/.kit-gui-resume.json',
+        '.engineering/.kit-backups/',
+        '.engineering/ONBOARDING-REPORT.md',
+        '.engineering/GEMINI.kit-reference.md'
+    )
+}
+
+function Set-KitManagedGitIgnore {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$TargetPath,
+        [switch]$DryRun
+    )
+
+    if ((($TargetPath -replace '/', '\') -split '\\') -contains '..') {
+        throw "Path traversal segment '..' rejected: '$TargetPath'"
+    }
+    if (Test-KitUnsafePathInput -Path $TargetPath) {
+        throw "Unsafe TargetPath rejected: '$TargetPath'"
+    }
+    $targetCanon = Get-KitCanonicalPath -Path $TargetPath
+    if (-not [System.IO.Directory]::Exists($targetCanon)) {
+        throw "TargetPath does not exist: '$targetCanon'"
+    }
+    if (Test-KitReparsePointPath -Path $targetCanon) {
+        throw "Reparse point / junction TargetPath rejected: '$targetCanon'"
+    }
+
+    $beginMarker = '# BEGIN ANTIGRAVITY ENGINEERING KIT - MANAGED'
+    $endMarker   = '# END ANTIGRAVITY ENGINEERING KIT - MANAGED'
+    $patterns    = Get-KitManagedGitIgnorePatterns
+    $giPath      = Join-Path $targetCanon '.gitignore'
+
+    $existingRaw = ''
+    $hasFile = [System.IO.File]::Exists($giPath)
+    if ($hasFile) {
+        if (Test-KitReparsePointPath -Path $giPath) {
+            throw "Reparse point detected on .gitignore: '$giPath'"
+        }
+        $existingRaw = [System.IO.File]::ReadAllText($giPath, [System.Text.Encoding]::UTF8)
+    }
+
+    $hasBegin = ($existingRaw -match "(?m)^$([regex]::Escape($beginMarker))\s*$")
+    $hasEnd   = ($existingRaw -match "(?m)^$([regex]::Escape($endMarker))\s*$")
+
+    $trackedPaths = New-Object System.Collections.Generic.List[string]
+    $remediation  = New-Object System.Collections.Generic.List[string]
+    $gitCmd = Get-Command 'git' -ErrorAction SilentlyContinue
+    if ($null -ne $gitCmd -and (Test-Path -LiteralPath (Join-Path $targetCanon '.git'))) {
+        foreach ($pat in $patterns) {
+            $chk = $pat.TrimEnd('/')
+            $tracked = & git -C $targetCanon ls-files -- $chk 2>$null
+            if ($LASTEXITCODE -eq 0 -and $tracked) {
+                foreach ($tp in @($tracked)) {
+                    $tps = ([string]$tp).Trim()
+                    if (-not [string]::IsNullOrWhiteSpace($tps) -and -not $trackedPaths.Contains($tps)) {
+                        $trackedPaths.Add($tps) | Out-Null
+                        $remediation.Add("git rm --cached `"$tps`"") | Out-Null
+                    }
+                }
+            }
+        }
+    }
+
+    if ($hasBegin -xor $hasEnd) {
+        return [PSCustomObject]@{
+            status               = 'CONFLICT'
+            gitignore_path       = '.gitignore'
+            rules_added          = @()
+            rules_existing       = @()
+            managed_paths        = @($patterns)
+            tracked_kit_paths    = @($trackedPaths.ToArray())
+            remediation_commands = @($remediation.ToArray())
+            conflicts            = @('Incomplete ANTIGRAVITY ENGINEERING KIT managed .gitignore markers; preserved existing .gitignore untouched.')
+        }
+    }
+
+    $rulesAdded    = New-Object System.Collections.Generic.List[string]
+    $rulesExisting = New-Object System.Collections.Generic.List[string]
+
+    $existingLines = if ($hasFile) { @($existingRaw -split "\r?\n") } else { @() }
+    $existingNonManaged = New-Object System.Collections.Generic.List[string]
+    $inBlock = $false
+    $existingBlockRules = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::Ordinal)
+
+    foreach ($ln in $existingLines) {
+        $trimmed = $ln.Trim()
+        if ($trimmed -eq $beginMarker) { $inBlock = $true; continue }
+        if ($trimmed -eq $endMarker)   { $inBlock = $false; continue }
+        if ($inBlock) {
+            if (-not [string]::IsNullOrWhiteSpace($trimmed)) { $existingBlockRules.Add($trimmed) | Out-Null }
+        } else {
+            $existingNonManaged.Add($ln) | Out-Null
+        }
+    }
+
+    $outsideSet = New-Object System.Collections.Generic.HashSet[string]([System.StringComparer]::Ordinal)
+    foreach ($ln in $existingNonManaged) {
+        $t = $ln.Trim()
+        if (-not [string]::IsNullOrWhiteSpace($t)) { $outsideSet.Add($t) | Out-Null }
+    }
+
+    $blockLines = New-Object System.Collections.Generic.List[string]
+    $blockLines.Add($beginMarker) | Out-Null
+    foreach ($pat in $patterns) {
+        if ($outsideSet.Contains($pat)) {
+            $rulesExisting.Add($pat) | Out-Null
+            continue
+        }
+        $blockLines.Add($pat) | Out-Null
+        if ($existingBlockRules.Contains($pat)) {
+            $rulesExisting.Add($pat) | Out-Null
+        } else {
+            $rulesAdded.Add($pat) | Out-Null
+        }
+    }
+    $blockLines.Add($endMarker) | Out-Null
+
+    $nl = if ($existingRaw -match "`r`n") { "`r`n" } else { "`r`n" }
+    $prefix = ($existingNonManaged -join $nl).TrimEnd()
+    $managedBlock = ($blockLines -join $nl)
+    $newContent = if ([string]::IsNullOrWhiteSpace($prefix)) {
+        $managedBlock + $nl
+    } else {
+        $prefix + $nl + $nl + $managedBlock + $nl
+    }
+
+    $status = if (-not $hasFile) {
+        'ADDED'
+    } elseif ($newContent -eq $existingRaw) {
+        'UNCHANGED'
+    } elseif ($hasBegin -and $hasEnd) {
+        'UPDATED'
+    } else {
+        'ADDED'
+    }
+
+    if ($DryRun) {
+        return [PSCustomObject]@{
+            status               = 'DRY_RUN'
+            planned_status       = $status
+            gitignore_path       = '.gitignore'
+            rules_added          = @($rulesAdded.ToArray())
+            rules_existing       = @($rulesExisting.ToArray())
+            managed_paths        = @($patterns)
+            tracked_kit_paths    = @($trackedPaths.ToArray())
+            remediation_commands = @($remediation.ToArray())
+            conflicts            = @()
+        }
+    }
+
+    if ($status -ne 'UNCHANGED') {
+        Write-KitUtf8NoBomFile -Path $giPath -Content $newContent
+    }
+
+    return [PSCustomObject]@{
+        status               = $status
+        gitignore_path       = '.gitignore'
+        rules_added          = @($rulesAdded.ToArray())
+        rules_existing       = @($rulesExisting.ToArray())
+        managed_paths        = @($patterns)
+        tracked_kit_paths    = @($trackedPaths.ToArray())
+        remediation_commands = @($remediation.ToArray())
+        conflicts            = @()
+    }
+}
+
+function Remove-KitManagedGitIgnore {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$TargetPath,
+        [switch]$DryRun
+    )
+
+    if ((($TargetPath -replace '/', '\') -split '\\') -contains '..') {
+        throw "Path traversal segment '..' rejected: '$TargetPath'"
+    }
+    if (Test-KitUnsafePathInput -Path $TargetPath) {
+        throw "Unsafe TargetPath rejected: '$TargetPath'"
+    }
+    $targetCanon = Get-KitCanonicalPath -Path $TargetPath
+    $giPath = Join-Path $targetCanon '.gitignore'
+    if (-not [System.IO.File]::Exists($giPath)) {
+        return [PSCustomObject]@{ status = 'NOT_PRESENT'; gitignore_path = '.gitignore'; removed_rules = 0 }
+    }
+    if (Test-KitReparsePointPath -Path $giPath) {
+        throw "Reparse point detected on .gitignore: '$giPath'"
+    }
+
+    $beginMarker = '# BEGIN ANTIGRAVITY ENGINEERING KIT - MANAGED'
+    $endMarker   = '# END ANTIGRAVITY ENGINEERING KIT - MANAGED'
+    $raw = [System.IO.File]::ReadAllText($giPath, [System.Text.Encoding]::UTF8)
+    $hasBegin = ($raw -match "(?m)^$([regex]::Escape($beginMarker))\s*$")
+    $hasEnd   = ($raw -match "(?m)^$([regex]::Escape($endMarker))\s*$")
+
+    if (-not $hasBegin -and -not $hasEnd) {
+        return [PSCustomObject]@{ status = 'NOT_PRESENT'; gitignore_path = '.gitignore'; removed_rules = 0 }
+    }
+    if ($hasBegin -xor $hasEnd) {
+        return [PSCustomObject]@{ status = 'CONFLICT'; gitignore_path = '.gitignore'; removed_rules = 0 }
+    }
+
+    $lines = @($raw -split "\r?\n")
+    $kept = New-Object System.Collections.Generic.List[string]
+    $inBlock = $false
+    $removedCount = 0
+    foreach ($ln in $lines) {
+        $t = $ln.Trim()
+        if ($t -eq $beginMarker) { $inBlock = $true; continue }
+        if ($t -eq $endMarker)   { $inBlock = $false; continue }
+        if ($inBlock) {
+            if (-not [string]::IsNullOrWhiteSpace($t)) { $removedCount++ }
+        } else {
+            $kept.Add($ln) | Out-Null
+        }
+    }
+
+    if ($DryRun) {
+        return [PSCustomObject]@{ status = 'DRY_RUN'; gitignore_path = '.gitignore'; removed_rules = $removedCount }
+    }
+
+    $nl = if ($raw -match "`r`n") { "`r`n" } else { "`r`n" }
+    $outTxt = ($kept -join $nl).TrimEnd()
+    if (-not [string]::IsNullOrEmpty($outTxt)) { $outTxt += $nl }
+    Write-KitUtf8NoBomFile -Path $giPath -Content $outTxt
+    return [PSCustomObject]@{ status = 'REMOVED'; gitignore_path = '.gitignore'; removed_rules = $removedCount }
+}

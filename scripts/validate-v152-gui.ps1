@@ -434,7 +434,7 @@ Invoke-V152Fixture 'Central GEMINI.md Integration, Preservation & Lifecycle (20 
     # 20. Manifest/profile parity = 1619 and core includes GEMINI.md
     $reg = Get-KitProfileRegistry -SourceRoot $RootPath
     $manifest = Get-KitManifest -SourceRoot $RootPath
-    if ($manifest.OwnedPaths.Count -ne 1619) { throw "Expected 1619 manifest paths, got $($manifest.OwnedPaths.Count)" }
+    if ($manifest.OwnedPaths.Count -ne 1623) { throw "Expected 1623 manifest paths, got $($manifest.OwnedPaths.Count)" }
     if ($reg.Profiles['core'].Files -notcontains 'GEMINI.md') { throw "core profile missing GEMINI.md" }
     $geminiFile = Join-Path $RootPath 'GEMINI.md'
     if (-not (Test-Path -LiteralPath $geminiFile -PathType Leaf)) { throw "Root GEMINI.md missing" }
@@ -537,6 +537,99 @@ Invoke-V152Fixture '10 Realistic Task-Routing Scenarios (Progressive Disclosure)
             throw "Progressive disclosure failed for '$($sc.Task)': selected $totalSelected skills"
         }
     }
+}
+
+# Fixture 13: Visual Uninstaller XAML, 10 Steps, AST, ASCII & Dark/Light Render
+Invoke-V152Fixture 'Visual Uninstaller XAML, 10 steps, PS 5.1 AST & Dark/Light render' {
+    param($tmp)
+    $unGui = Join-Path $RootPath 'scripts\Start-KitUninstallerGui.ps1'
+    $raw = [System.IO.File]::ReadAllText($unGui)
+    if ($raw -match '[^\x00-\x7F]') { throw "Non-ASCII character detected in Start-KitUninstallerGui.ps1" }
+    $tokens = $null; $errs = $null
+    $null = [System.Management.Automation.Language.Parser]::ParseFile($unGui, [ref]$tokens, [ref]$errs)
+    if ($errs.Count -gt 0) { throw "PS 5.1 AST parse errors in Start-KitUninstallerGui.ps1" }
+
+    $xOut = (& powershell -NoProfile -ExecutionPolicy Bypass -STA -File $unGui -ValidateXamlOnly) -join "`n"
+    $xObj = $xOut | ConvertFrom-Json
+    if ($xObj.status -ne 'PASS' -or $xObj.step_count -ne 10 -or $xObj.controls_bound -ne $xObj.total_controls) {
+        throw "Uninstaller XAML check failed: $xOut"
+    }
+
+    $ssDark = Join-Path $tmp 'un_dark'
+    $ssLight = Join-Path $tmp 'un_light'
+    $null = & powershell -NoProfile -ExecutionPolicy Bypass -STA -File $unGui -Theme Dark -CaptureScreenshotsDir $ssDark
+    $null = & powershell -NoProfile -ExecutionPolicy Bypass -STA -File $unGui -Theme Light -CaptureScreenshotsDir $ssLight
+    if (@(Get-ChildItem -LiteralPath $ssDark -Filter 'uninstall-step-*.png').Count -ne 10) { throw "Expected 10 dark uninstaller PNGs" }
+    if (@(Get-ChildItem -LiteralPath $ssLight -Filter 'uninstall-step-*.png').Count -ne 10) { throw "Expected 10 light uninstaller PNGs" }
+}
+
+# Fixture 14: Git Hygiene, Project-Local Launcher Relocation, Safe Uninstall & Idempotent Reinstall
+Invoke-V152Fixture 'Git hygiene, relocated standalone uninstall & idempotent reinstall' {
+    param($tmp)
+    $proj = Join-Path $tmp 'proj-lifecycle'
+    New-Item -ItemType Directory -Path $proj -Force | Out-Null
+    $gitCmd = Get-Command 'git' -ErrorAction SilentlyContinue
+    if ($null -ne $gitCmd) {
+        $null = & git -C $proj init -q 2>&1
+        $null = & git -C $proj config user.email "test@example.com" 2>&1
+        $null = & git -C $proj config user.name "Test User" 2>&1
+    }
+    $origGi = "node_modules/`r`ndist/`r`n"
+    Write-KitUtf8NoBomFile -Path (Join-Path $proj '.gitignore') -Content $origGi
+    Write-KitUtf8NoBomFile -Path (Join-Path $proj '.env.local') -Content "OPENAI_API_KEY=dummy-local-secret`r`n"
+    Write-KitUtf8NoBomFile -Path (Join-Path $proj '.env.example') -Content "OPENAI_API_KEY=<YOUR_KEY>`r`n"
+    Write-KitUtf8NoBomFile -Path (Join-Path $proj 'src.ts') -Content "export const x = 1;`r`n"
+
+    # 1. Clean install -> deploys launcher, bundle, and managed .gitignore section
+    $inst1 = ((& (Join-Path $RootPath 'scripts\Install-Kit.ps1') -TargetPath $proj -Profiles core -Json) -join "`n") | ConvertFrom-Json
+    if (-not (Test-Path -LiteralPath (Join-Path $proj 'Uninstall-Antigravity-Engineering-Kit.cmd'))) { throw "Launcher not installed" }
+    if (-not (Test-Path -LiteralPath (Join-Path $proj 'scripts\Start-KitUninstallerGui.ps1'))) { throw "Uninstaller GUI not installed" }
+    $giRaw = [System.IO.File]::ReadAllText((Join-Path $proj '.gitignore'))
+    if (-not $giRaw.StartsWith("node_modules/")) { throw "Existing .gitignore rules not preserved" }
+    if ($giRaw -notmatch '# BEGIN ANTIGRAVITY ENGINEERING KIT - MANAGED') { throw "Managed .gitignore block missing" }
+    if ($giRaw -match '\.env\.example') { throw ".gitignore must not ignore .env.example" }
+
+    # 2. Idempotent second install -> no duplicate .gitignore rules
+    $inst2 = ((& (Join-Path $RootPath 'scripts\Install-Kit.ps1') -TargetPath $proj -Profiles core -Update -Json) -join "`n") | ConvertFrom-Json
+    if ($inst2.git_hygiene.status -ne 'UNCHANGED') { throw "Expected idempotent gitignore UNCHANGED, got $($inst2.git_hygiene.status)" }
+
+    # 3. Tracked-file detection (without modifying Git index automatically)
+    if ($null -ne $gitCmd) {
+        $null = & git -C $proj -c core.autocrlf=false add -f 'scripts/Uninstall-Kit.ps1' 2>$null
+        $null = & git -C $proj commit -m "track kit script" -q 2>$null
+        $giChk = Set-KitManagedGitIgnore -TargetPath $proj -DryRun
+        if (@($giChk.tracked_kit_paths) -notcontains 'scripts/Uninstall-Kit.ps1') { throw "Tracked Kit path not detected" }
+    }
+
+    # 4. Customize a Kit file & add a user-owned skill
+    Write-KitUtf8NoBomFile -Path (Join-Path $proj '.agents\rules\core-engineering.md') -Content "# User Customized Rule`r`n"
+    $userSkillDir = Join-Path $proj '.agents\skills\my-custom-skill'
+    New-Item -ItemType Directory -Path $userSkillDir -Force | Out-Null
+    Write-KitUtf8NoBomFile -Path (Join-Path $userSkillDir 'SKILL.md') -Content "---`r`nname: my-custom-skill`r`ndescription: user owned`r`n---`r`n"
+
+    # 5. Relocate project & run standalone Uninstall-Kit.ps1 from inside relocated directory (no original kit path)
+    $reloc = Join-Path $tmp 'proj-relocated'
+    Move-Item -LiteralPath $proj -Destination $reloc
+    $dryOut = ((& (Join-Path $reloc 'scripts\Uninstall-Kit.ps1') -TargetPath $reloc -DryRun -RetainBackup -KeepGeminiMd -Json) -join "`n") | ConvertFrom-Json
+    if ($dryOut.remove_count -lt 1) { throw "Dry-run remove_count should be >= 1" }
+    $unOut = ((& (Join-Path $reloc 'scripts\Uninstall-Kit.ps1') -TargetPath $reloc -RetainBackup -KeepGeminiMd -Json) -join "`n") | ConvertFrom-Json
+    if ($unOut.status -ne 'uninstalled') { throw "Relocated uninstall failed: $($unOut.status)" }
+    if ([string]::IsNullOrWhiteSpace($unOut.backup_id)) { throw "Expected retained backup_id" }
+
+    # 6. Verify preservation of user skill, modified rule, GEMINI.md, .env.local, and user .gitignore rules
+    if (-not (Test-Path -LiteralPath (Join-Path $reloc '.agents\skills\my-custom-skill\SKILL.md'))) { throw "User skill was deleted" }
+    if (-not (Test-Path -LiteralPath (Join-Path $reloc '.env.local'))) { throw ".env.local secret file was deleted" }
+    if (-not (Test-Path -LiteralPath (Join-Path $reloc 'GEMINI.md'))) { throw "Kept GEMINI.md was deleted" }
+    if (([System.IO.File]::ReadAllText((Join-Path $reloc '.agents\rules\core-engineering.md'))) -notmatch 'User Customized Rule') { throw "User-modified rule was overwritten/deleted" }
+    $giAfter = [System.IO.File]::ReadAllText((Join-Path $reloc '.gitignore'))
+    if ($giAfter -match '# BEGIN ANTIGRAVITY ENGINEERING KIT - MANAGED') { throw "Managed .gitignore block was not removed" }
+    if ($giAfter -notmatch 'node_modules/') { throw "User .gitignore rules were removed" }
+
+    # 7. Reinstall cleanly and verify no duplicates
+    $reinst = ((& (Join-Path $RootPath 'scripts\Install-Kit.ps1') -TargetPath $reloc -Profiles core -Json) -join "`n") | ConvertFrom-Json
+    if ($reinst.status -ne 'committed') { throw "Reinstall failed" }
+    $giRe = [System.IO.File]::ReadAllText((Join-Path $reloc '.gitignore'))
+    if (([regex]::Matches($giRe, '# BEGIN ANTIGRAVITY ENGINEERING KIT - MANAGED')).Count -ne 1) { throw "Duplicate managed .gitignore blocks after reinstall" }
 }
 
 Write-Host ""

@@ -366,6 +366,11 @@ Use `scripts/lifecycle/Invoke-KitLifecycle.ps1` (supports `-TargetPath`, `-Actio
 
 `Invoke-KitLifecycle.ps1` performs a **3-way SHA256 comparison** (`installed_sha256` vs `disk_sha256` vs `kit_source_sha256`). Any kit-managed file modified by you on disk (`user_modified`) is **never** silently overwritten during `Repair`, `Update`, or `Remove` (unless `-Force` is explicitly passed to `Uninstall-Kit.ps1`, which still creates a backup first).
 
+### Visual Uninstaller, Project-Local Launcher & Git Hygiene
+
+- **One-Click Project-Local Launcher (`Uninstall-Antigravity-Engineering-Kit.cmd`):** Every installed repository receives `Uninstall-Antigravity-Engineering-Kit.cmd` and a self-contained 10-step WPF visual uninstaller (`scripts/Start-KitUninstallerGui.ps1`). Double-click the `.cmd` file in Windows Explorer (or run `powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File ".\scripts\Start-KitUninstallerGui.ps1" -InitialTargetPath "D:\Projects\MyApp"`) to inspect inventory, user modifications, dry-run preview, backup retention, and `.gitignore` cleanup before confirming removal. It works even if the project was moved or the original Kit checkout was deleted.
+- **Git Hygiene (`.gitignore` Managed Section):** `Install-Kit.ps1` idempotently adds a delimited block (`# BEGIN ANTIGRAVITY ENGINEERING KIT - MANAGED` … `# END ANTIGRAVITY ENGINEERING KIT - MANAGED`) ignoring only Kit-managed launcher/state/backup/report paths (`Uninstall-Antigravity-Engineering-Kit.cmd`, `scripts/Start-KitUninstallerGui.ps1`, `scripts/Uninstall-Kit.ps1`, `scripts/gui/Kit-GuiTheme.xaml`, `.engineering/kit-installation.json`, `.engineering/.kit-transaction.json`, `.engineering/.kit-install.lock`, `.engineering/.kit-gui-resume.json`, `.engineering/.kit-backups/`, `.engineering/ONBOARDING-REPORT.md`, `.engineering/GEMINI.kit-reference.md`). Existing `.gitignore` rules, source code, `.env.example`, and user `.agents/` / `.engineering/` assets are never hidden. If any Kit-managed path is already tracked in Git, the installer reports it with `git rm --cached` remediation guidance without modifying the Git index. On uninstall, only the managed `.gitignore` block is removed.
+
 See [setup/UPDATES-AND-MAINTENANCE.md](setup/UPDATES-AND-MAINTENANCE.md) for full details.
 
 ---

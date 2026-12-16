@@ -18,6 +18,12 @@ param(
 
     [switch]$Force,
 
+    [switch]$RetainBackup,
+
+    [switch]$KeepGeminiMd,
+
+    [switch]$SkipGitIgnoreCleanup,
+
     [switch]$Json
 )
 
@@ -27,9 +33,14 @@ $ErrorActionPreference = 'Stop'
 $sourceRoot = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'installer\Kit-Common.ps1')
 
-$canonTarget = Assert-KitValidTargetRoot -TargetPath $TargetPath -SourceRoot $sourceRoot
+$isKitCheckout = ([System.IO.File]::Exists((Join-Path $sourceRoot 'MANIFEST.yaml')) -and (-not [System.IO.File]::Exists((Join-Path $sourceRoot '.engineering\kit-installation.json'))))
+$effectiveSourceGuard = if ($isKitCheckout) { $sourceRoot } else { '' }
+$canonTarget = Assert-KitValidTargetRoot -TargetPath $TargetPath -SourceRoot $effectiveSourceGuard
 if (-not [System.IO.Directory]::Exists($canonTarget)) {
     throw "Target directory does not exist: '$canonTarget'"
+}
+if ([System.IO.File]::Exists((Join-Path $canonTarget 'MANIFEST.yaml')) -and (-not [System.IO.File]::Exists((Join-Path $canonTarget '.engineering\kit-installation.json')))) {
+    throw "Refusing to uninstall from Engineering Kit source repository '$canonTarget'."
 }
 
 $statePath = Join-Path $canonTarget '.engineering\kit-installation.json'
@@ -87,6 +98,11 @@ foreach ($prop in $filesObj.PSObject.Properties) {
         continue
     }
 
+    if ($rel.Equals('GEMINI.md', [System.StringComparison]::OrdinalIgnoreCase) -and $KeepGeminiMd) {
+        $preserved.Add([PSCustomObject]@{ path = $rel; reason = 'user_kept_gemini_md'; record = $rec }) | Out-Null
+        continue
+    }
+
     $actualHash = Get-KitFileSha256 -Path $fullPath
     if ($actualHash -ne $recHash) {
         if ($Force) {
@@ -100,14 +116,23 @@ foreach ($prop in $filesObj.PSObject.Properties) {
 }
 
 if ($DryRun) {
+    $giPreview = if ($SkipGitIgnoreCleanup) { $null } else { Remove-KitManagedGitIgnore -TargetPath $canonTarget -DryRun }
+    $backupsDir = Join-Path $canonTarget '.engineering\.kit-backups'
+    $backupNames = if ([System.IO.Directory]::Exists($backupsDir)) { @(Get-ChildItem -LiteralPath $backupsDir -Directory | Sort-Object Name -Descending | ForEach-Object { $_.Name }) } else { @() }
     $preview = [PSCustomObject]@{
-        mode            = 'uninstall-dry-run'
-        target          = $canonTarget
-        force           = [bool]$Force
-        remove_count    = $toRemove.Count
-        preserved_count = $preserved.Count
-        to_remove       = @($toRemove | Select-Object path, reason)
-        preserved       = @($preserved | Select-Object path, reason)
+        mode              = 'uninstall-dry-run'
+        target            = $canonTarget
+        kit_version       = [string](Get-KitJsonProperty -Object $state -Name 'kit_version' -DefaultValue '')
+        installed_profiles = @($state.installed_profiles)
+        force             = [bool]$Force
+        retain_backup     = [bool]$RetainBackup
+        keep_gemini_md    = [bool]$KeepGeminiMd
+        remove_count      = $toRemove.Count
+        preserved_count   = $preserved.Count
+        backups_available = $backupNames
+        gitignore_cleanup = $giPreview
+        to_remove         = @($toRemove | Select-Object path, reason)
+        preserved         = @($preserved | Select-Object path, reason)
     }
     if ($Json) { $preview | ConvertTo-Json -Depth 6 } else {
         Write-Host "=== Uninstall Preview ($canonTarget) ===" -ForegroundColor Cyan
@@ -119,9 +144,10 @@ if ($DryRun) {
 $lockPath = Enter-KitInstallLock -TargetRoot $canonTarget -Operation 'uninstall'
 $backupId = ''
 try {
-    if ($Force -and $toRemove.Count -gt 0) {
+    if (($Force -or $RetainBackup) -and $toRemove.Count -gt 0) {
         $backupPaths = @($toRemove | ForEach-Object { $_.path }) + @('.engineering/kit-installation.json')
-        $backup = New-KitBackup -TargetRoot $canonTarget -RelativePaths $backupPaths -Reason 'force-uninstall'
+        $backupReason = if ($Force) { 'force-uninstall' } else { 'uninstall' }
+        $backup = New-KitBackup -TargetRoot $canonTarget -RelativePaths $backupPaths -Reason $backupReason
         $backupId = $backup.BackupId
     }
 
@@ -155,15 +181,19 @@ try {
         Write-KitUtf8NoBomFile -Path $statePath -Content ($state | ConvertTo-Json -Depth 8)
     }
 
+    $giCleanup = if ($SkipGitIgnoreCleanup) { $null } else { Remove-KitManagedGitIgnore -TargetPath $canonTarget }
+
     $result = [PSCustomObject]@{
-        status          = 'uninstalled'
-        target          = $canonTarget
-        force           = [bool]$Force
-        backup_id       = $backupId
-        removed_count   = $removedPaths.Count
-        preserved_count = $preserved.Count
-        removed_paths   = @($removedPaths.ToArray())
-        preserved_paths = @($preserved | Select-Object path, reason)
+        status            = 'uninstalled'
+        target            = $canonTarget
+        force             = [bool]$Force
+        retain_backup     = [bool]$RetainBackup
+        backup_id         = $backupId
+        removed_count     = $removedPaths.Count
+        preserved_count   = $preserved.Count
+        gitignore_cleanup = $giCleanup
+        removed_paths     = @($removedPaths.ToArray())
+        preserved_paths   = @($preserved | Select-Object path, reason)
     }
 
     if ($Json) { $result | ConvertTo-Json -Depth 6 } else {

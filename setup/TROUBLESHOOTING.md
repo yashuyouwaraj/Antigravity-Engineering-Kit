@@ -25,3 +25,7 @@
 
 7. **Missing or Modified Kit Files After Manual Edits:**
    - **Fix:** Run `.\scripts\lifecycle\Invoke-KitLifecycle.ps1 -TargetPath <repo> -Action Status` or `.\scripts\dashboard\Get-KitHealthDashboard.ps1 -TargetPath <repo>` to inspect `user_modified` vs `missing_files`, then `-Action Repair` to restore missing files without overwriting user edits.
+
+8. **Kit-Managed Files Already Tracked in Git Before `.gitignore` Was Updated:**
+   - **Cause:** `.gitignore` rules do not untrack files that were already committed to the Git index.
+   - **Fix:** Review the `tracked_kit_paths` reported by `Install-Kit.ps1` / `Set-KitManagedGitIgnore` and, if you approve untracking them, run `git rm --cached "<path>"` manually.

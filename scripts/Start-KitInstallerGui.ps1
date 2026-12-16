@@ -90,6 +90,7 @@ $themeInner
                         <ComboBoxItem Content="Guided"/>
                         <ComboBoxItem Content="Advanced"/>
                     </ComboBox>
+                    <Button x:Name="BtnLaunchUninstall" Content="Uninstall Kit..." Style="{DynamicResource GhostButtonStyle}" Padding="10,5" MinHeight="32" FontSize="12" Margin="0,0,8,0" AutomationProperties.Name="Open Visual Uninstaller"/>
                     <Button x:Name="BtnTheme" Content="Light Theme" Style="{DynamicResource SecondaryButtonStyle}" Padding="12,5" MinHeight="32" FontSize="12" Margin="0,0,8,0" AutomationProperties.Name="Toggle Light or Dark Theme"/>
                     <Button x:Name="BtnHelp" Content="Help" Style="{DynamicResource GhostButtonStyle}" Padding="10,5" MinHeight="32" FontSize="12" AutomationProperties.Name="Contextual Help"/>
                 </StackPanel>
@@ -422,6 +423,7 @@ $window = [Windows.Markup.XamlReader]::Load($reader)
 
 $controls = @{
     CmbMode                  = $window.FindName('CmbMode')
+    BtnLaunchUninstall       = $window.FindName('BtnLaunchUninstall')
     BtnTheme                 = $window.FindName('BtnTheme')
     BtnHelp                  = $window.FindName('BtnHelp')
     LstSteps                 = $window.FindName('LstSteps')
@@ -886,6 +888,17 @@ $script:pollTimer.Add_Tick({
             $controls.BtnBack.IsEnabled = $true
             $controls.BtnNext.IsEnabled = $false
         }
+    }
+})
+
+$controls.BtnLaunchUninstall.Add_Click({
+    $unGui = Join-Path $kitRoot 'scripts\Start-KitUninstallerGui.ps1'
+    if (Test-Path -LiteralPath $unGui -PathType Leaf) {
+        $tpArg = $controls.TxtTargetPath.Text.Trim()
+        $argList = @('-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', "`"$unGui`"", '-Theme', $state.Theme)
+        if (-not [string]::IsNullOrWhiteSpace($tpArg)) { $argList += @('-InitialTargetPath', "`"$tpArg`"") }
+        Start-Process powershell.exe -ArgumentList $argList
+        $window.Close()
     }
 })
 

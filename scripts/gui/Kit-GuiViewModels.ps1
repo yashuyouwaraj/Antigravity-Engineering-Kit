@@ -842,11 +842,16 @@ function Start-KitGuiAsyncInstall {
             $sync.Percent = 10
             Add-SyncLog "Starting Install-Kit.ps1 for $targetPath"
 
-            $null = & (Join-Path $kitRoot 'scripts\Install-Kit.ps1') -TargetPath $targetPath -Profiles $selectedProfiles -ResolveDependencies -Json
+            $instRaw = (& (Join-Path $kitRoot 'scripts\Install-Kit.ps1') -TargetPath $targetPath -Profiles $selectedProfiles -ResolveDependencies -Json) -join "`n"
+            $instObj = $instRaw | ConvertFrom-Json
+            $giNote = if ($null -ne $instObj.git_hygiene) { " | .gitignore: $($instObj.git_hygiene.status) (+$(@($instObj.git_hygiene.rules_added).Count) rules)" } else { '' }
             $sync.Tasks[0].Status = 'Completed'
-            $sync.Tasks[0].Detail = 'Core files installed cleanly'
+            $sync.Tasks[0].Detail = "Core files & launcher installed$giNote"
             $sync.Percent = 40
-            Add-SyncLog 'Install-Kit.ps1 completed.'
+            Add-SyncLog "Install-Kit.ps1 completed$giNote."
+            if ($null -ne $instObj.git_hygiene -and @($instObj.git_hygiene.tracked_kit_paths).Count -gt 0) {
+                Add-SyncLog "WARNING: Tracked Kit paths detected in Git (not modified): $($instObj.git_hygiene.tracked_kit_paths -join ', ')"
+            }
 
             # Stage 2: Optional Enable-KitMultiAgent.ps1 (never blocks core)
             if ($sync.CancelRequested) { throw 'Cancelled by user.' }

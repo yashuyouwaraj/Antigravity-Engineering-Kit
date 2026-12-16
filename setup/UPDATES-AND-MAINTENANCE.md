@@ -33,10 +33,14 @@ powershell -ExecutionPolicy Bypass -File .\scripts\Install-Kit.ps1 -TargetPath "
 
 ## Safe Uninstallation
 ```powershell
+# Interactive 10-step WPF visual uninstaller (or double-click Uninstall-Antigravity-Engineering-Kit.cmd in the project root)
+powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\scripts\Start-KitUninstallerGui.ps1 -InitialTargetPath "D:\Projects\MyApp"
+
+# CLI uninstaller (with optional -DryRun, -RetainBackup, -KeepGeminiMd, -SkipGitIgnoreCleanup, -Force)
 powershell -ExecutionPolicy Bypass -File .\scripts\Uninstall-Kit.ps1 -TargetPath "D:\Projects\MyApp"
 ```
 - Removes **only** unmodified kit-managed files.
-- Preserves locally modified files, `.gitignore`, `.gravitas/`, `.engineering/` user memory, and user-global `~/.gemini/config/mcp_config.json`.
+- Preserves locally modified files, user-owned skills/code, `.env*` secrets, `.gravitas/`, `.engineering/` user memory, user-global `~/.gemini/config/mcp_config.json`, and all non-Kit `.gitignore` rules (removing only the `# BEGIN ANTIGRAVITY ENGINEERING KIT - MANAGED` … `# END ANTIGRAVITY ENGINEERING KIT - MANAGED` block).
 
 ## Upstream Integrity Verification
 Run `.\scripts\validate-installer.ps1` (Fixture 36) to verify all `807` pinned upstream file hashes in `upstream/manifests/upstream-registry.json`.
